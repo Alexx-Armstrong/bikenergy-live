@@ -179,3 +179,12 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# PyCharm
+.idea/
+
+# Локальные данные спортсменов
+riders.json
+
+# Архивы версий
+*.zip
