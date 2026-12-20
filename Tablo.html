@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101315">
+<link rel="icon" href="data:,">
+<title>bikenergy Live 0.3 • Тренерское табло</title>
+<style>
+:root{color-scheme:dark;--bg:#101315;--surface:#181c1f;--line:#303639;--white:#f4f6f6;--dim:#9ba7ad;--lime:#c4f864;--blue:#73caff;--red:#ff8796;--gold:#ffc06c;--muted:#69757a;--pad:clamp(16px,3.3vw,66px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:"Segoe UI Variable","Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer;border:1px solid transparent;background:none;padding:10px 15px;border-radius:9px;font-size:14px;font-weight:600}
+button:not(:disabled):hover{background:#292f33}
+button:disabled{opacity:.5;cursor:progress}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+button.primary{background:var(--lime);color:#13200c}
+button.primary:not(:disabled):hover{background:#dafda2}
+button.line{border-color:#394145}
+button.icon{padding:9px;color:var(--dim)}
+button.icon:hover{color:white}
+button.danger{color:var(--red)}
+svg{vertical-align:middle;flex-shrink:0}
+[hidden]{display:none!important}
+header{border-bottom:1px solid var(--line)}
+.shell{max-width:1820px;padding:0 var(--pad);margin:auto}
+nav,.actions,.tabs,.row,.controls,.switch,.brand,.flex,.availability,.cell,.diag,.label,.graphTitle{display:flex;align-items:center}
+nav{gap:clamp(18px,4vw,74px);min-height:74px}
+.brand{gap:9px;font-size:26px;font-weight:850;letter-spacing:-1.35px;font-style:italic;line-height:1}
+.brand b{color:var(--lime);letter-spacing:1.5px;font-weight:800;font-size:12px;border-left:1px solid #4b524c;padding:3px 0 3px 10px;font-style:normal}
+.tabs{gap:24px;align-self:stretch;align-items:stretch}
+.tabs button{border-radius:0;padding:2px;color:var(--dim);position:relative;font-size:15px;font-weight:550}
+.tabs button.active{color:var(--white)}
+.tabs button.active:after{content:"";position:absolute;bottom:-1px;height:3px;left:1px;right:1px;background:var(--lime);border-radius:3px}
+.tabs button:hover{background:transparent;color:white}
+.actions,.controls,.flex,.availability{gap:10px}
+.actions{margin-left:auto}
+.pill{border:1px solid #3b4345;border-radius:24px;background:#1d2325;color:var(--dim);padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.dot{display:inline-block;height:8px;width:8px;border-radius:50%;background:currentColor;flex-shrink:0}
+.live{color:var(--lime)}
+.demo{color:var(--gold);background:#30271d;border-color:#51412b}
+.hint{color:var(--dim);font-size:14px}
+.dim{color:var(--dim)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,2.45vw,44px);line-height:1.18;letter-spacing:-.034em;font-weight:660}
+h2{font-size:24px;letter-spacing:-.6px}
+h3{font-size:18px;letter-spacing:-.2px}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:clamp(20px,3.2vh,40px) 0}
+.heading p{margin-top:6px}
+.availability{font-size:14px;margin-top:6px;color:var(--dim);flex-wrap:wrap;gap:7px}
+.availability b{font-weight:650;color:var(--white)}
+.slash{margin:0 4px;color:#536068}
+.switch{padding:3px;border-radius:10px;background:#1d2225;border:1px solid var(--line);gap:1px}
+.switch button{padding:6px 12px;color:var(--dim);border-radius:7px;font-size:13px}
+.switch .active,.switch .active:hover{color:var(--white);background:#394044}
+.board,.surface{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(172px,1.46fr) 1fr 1.05fr .68fr 1.12fr .88fr 1.45fr 22px;gap:clamp(8px,1.65vw,36px);padding:0 clamp(14px,2vw,36px)}
+.thead{min-height:47px;color:var(--dim);background:#1e2326;font-size:13px;letter-spacing:.01em;font-weight:550}
+.athlete{width:100%;border:0;border-radius:0;text-align:left;min-height:clamp(61px,calc((100dvh - 308px)/8),112px);border-top:1px solid var(--line);font-weight:400;transition:background .15s;padding-block:6px}
+.athlete:focus-visible,.sensorRow button:focus-visible{outline-offset:-3px}
+.cell{gap:7px}
+.name{gap:clamp(10px,1.2vw,22px);min-width:0;display:flex;align-items:center}
+.name .who{min-width:0}
+.who strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(16px,1.37vw,24px);font-weight:620;letter-spacing:-.02em}
+.who small{color:var(--gold);display:block;font-size:12px;margin-top:2px}
+.num{font:500 13px/1 Consolas,monospace;color:#98a3a9}
+.read{font-size:clamp(23px,2vw,36px);font-weight:630;letter-spacing:-.038em;line-height:1.14}
+.watt{font-weight:690;font-size:clamp(27px,2.25vw,42px)}
+.unit{color:var(--dim);font-size:12px;font-weight:400;letter-spacing:0}
+.hRate{color:var(--red)}
+.rpm{color:var(--blue)}
+.empty{color:#617077!important}
+.trend svg{width:100%;height:clamp(32px,5vh,60px);display:block}
+.trend{min-width:0}
+.zoneGauge{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;width:100%;max-width:136px}
+.zoneTop{display:flex;align-items:baseline;justify-content:space-between;gap:3px;line-height:1.4}
+.zoneTop strong{font-size:clamp(16px,1.42vw,26px);font-weight:660}
+.zoneTop small{font-size:clamp(12px,.98vw,16px);color:#b9c4c9;font-weight:500}
+.zoneTop .zoneEmpty{font-size:clamp(11px,.95vw,14px);font-weight:500;line-height:1.6;color:#a2aeb4}
+.zoneStrip{display:grid;grid-template-columns:repeat(var(--count,5),minmax(0,1fr));gap:3px;height:5px}
+.zoneStrip i{position:relative;border-radius:5px;background:var(--band,#384045)}
+.zoneStrip i:not(.mark){opacity:.34}
+.zoneStrip i.mark:after{content:"";width:3px;height:11px;position:absolute;left:var(--pos);top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:2px;box-shadow:0 0 0 1px #16191c77}
+.zoneGauge.unknown .zoneStrip i{opacity:.82}
+.zoneLegend{margin-top:10px;display:grid;grid-template-columns:repeat(var(--count,5),minmax(0,1fr));gap:6px;text-align:center;font-size:14px}
+.zoneLegend span{min-width:0;display:grid;gap:3px}
+.zoneLegend span.isHere{background:#ffffff0c;border-radius:5px;box-shadow:inset 0 0 0 1px var(--band)}
+.zoneLegend b{font-size:13px;line-height:1.1;margin-top:5px;color:var(--band)}
+.zoneLegend small{font-size:12px;color:#bdc7cc;white-space:nowrap;line-height:1.2;padding-bottom:5px}
+.zoneLegend .isHere small{font-weight:620;color:#f8fafa}
+.zoneLegend span:before{content:"";height:4px;border-radius:4px;background:var(--band);opacity:.6}
+.zoneLegend span.isHere:before{opacity:1}
+.zoneLegend .isHere:before{border-radius:4px 4px 0 0}
+.zoneInfo{margin-top:10px;color:var(--dim);font-size:13px;line-height:1.35}
+.zoneInfo strong{font-weight:620}
+.zoneInfo.noLT{color:#c3cdd2}
+.powerZone,.ftpLegend{--count:6}
+.zonePreview:not(:empty){margin-top:6px}
+.zoneLegend em{font-size:12px;font-style:normal;white-space:nowrap;line-height:1.2;color:#d4dde0}
+.zoneLegend .isHere em{color:#fff}
+.zoneInfo.noFTP{color:#c3cdd2}
+.zoneGauge .zoneTop small{white-space:nowrap}
+.zonePreview:empty{display:none}
+.zonePreview .zoneLegend{margin-top:5px}
+.zonePreview .zoneLegend b{margin-top:2px}
+.zonePreview .zoneLegend small{padding-bottom:0}
+.zonePreview p{font-size:12px}
+@media(max-width:1180px){.row.thead .cell{gap:4px}.row.thead .cell svg{width:14px}.row.thead{font-size:12px}}
+@media(max-width:1000px){.row.thead .cell svg{display:none}.row.thead .trend{white-space:nowrap}.zoneTop strong{font-size:16px}}
+@media(min-width:621px) and (max-width:745px){.row.thead .wattHead{font-size:0}.row.thead .wattHead:before{content:"Ватты";font-size:12px}.zoneTop small{font-size:11px}.row.thead{font-size:12px}.zoneStrip{gap:2px}}
+@media(max-width:365px){.graph .zoneLegend small,.zonePreview .zoneLegend small{font-size:9px}.graph .zoneInfo{font-size:12px}}
+@media(max-height:810px){#trace{padding-top:16px;padding-bottom:16px}#trace .graph{padding-top:9px;padding-bottom:9px;margin-top:9px}#trace .graph svg{height:clamp(38px,7.6vh,66px)}#trace .dialogEnd{margin-top:12px}#trace #traceDesc{margin-bottom:10px}}
+.last{color:#829095;justify-self:end}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 1px 24px;color:var(--dim);font-size:13px}
+.foot .flex{gap:6px}
+.foot button{color:var(--dim);padding:4px}
+.status{margin-bottom:18px;display:flex;align-items:center;gap:16px;justify-content:space-between;padding:14px 18px;border:1px solid #485355;background:#1b2124;border-radius:12px}
+.status.error{border-color:#78533d;background:#2b221e;color:#ffd19f}
+.status p{font-size:14px;overflow-wrap:anywhere}
+.status .hint{margin-top:4px;font-size:13px}
+.intro{padding:clamp(26px,4vw,70px);display:flex;gap:36px;align-items:center;justify-content:center}
+.radar{position:relative;display:grid;place-content:center;background:radial-gradient(closest-side,#c4f86416,#c4f86405 58%,transparent 98%);height:170px;width:170px;flex-shrink:0;color:var(--lime);border:1px solid #3c4935;border-radius:50%}
+.radar:before,.radar:after{content:"";position:absolute;inset:21px;border-radius:50%;border:1px solid #4c5e43}
+.radar:after{inset:43px;background:#c4f8640a}
+.radar i{position:absolute;top:28px;left:43px;box-shadow:0 0 12px #afff4c}
+.radar i+i{left:auto;right:1px;top:52px}
+.intro .text{max-width:545px}
+.intro p{line-height:1.6;color:#b4bec2;margin-top:9px}
+.intro button{margin-top:18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:32px 2px}
+.steps b{display:block;font-variant-numeric:tabular-nums;color:var(--lime);font-weight:650;font-size:14px;margin-bottom:8px}
+.steps p{margin-top:6px;font-size:14px;line-height:1.55;color:var(--dim)}
+.sensorRow{display:grid;padding:11px 21px;grid-template-columns:1.4fr 1.4fr .88fr 1fr 1fr;gap:10px;align-items:center;border-top:1px solid var(--line)}
+.sensorRow:first-child{border-top:0}
+.sensorRow .sensorID{font-size:15px;font-weight:630}
+.sensorRow .reading{font-size:18px;font-weight:650}
+.sensorRow button{justify-self:end}
+.sensorRow .assign{font-size:13px;color:var(--lime);border-color:#445238}
+.sensorRow .assigned{color:#c2cdd1;overflow:hidden;text-overflow:ellipsis;display:block;max-width:95%;padding-inline:5px}
+.sensorID small{display:block;font-size:12px;font-weight:450;color:var(--dim)}
+.diag{gap:12px;flex-wrap:wrap;justify-content:space-between}
+.details{border-top:1px solid var(--line);padding:14px 0;margin-top:22px;color:var(--dim)}
+summary{cursor:pointer;font-size:14px}
+pre{white-space:pre-wrap;word-break:break-word;font:13px/1.6 Consolas,monospace;margin:12px 0}
+dialog{background:#1b2023;color:var(--white);max-width:min(94vw,546px);width:100%;max-height:94dvh;border:1px solid #424d51;border-radius:18px;padding:24px;box-shadow:0 24px 80px #0009}
+dialog::backdrop{background:#030508c7;backdrop-filter:blur(4px)}
+.dialogHead,.dialogEnd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dialogEnd{margin-top:18px;flex-wrap:wrap}
+dialog label{display:block;margin-top:14px;font-size:14px;color:#dce2e5;font-weight:550}
+input,select{display:block;width:100%;color:#fff;background:#101417;border:1px solid #3a464b;border-radius:8px;padding:11px;margin-top:6px;font-weight:420;min-width:0}
+option{background:var(--bg)}
+.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form p{font-size:13px;color:var(--dim);margin-top:7px}
+form .problem{color:var(--gold)}
+#trace{max-width:min(94vw,680px)}
+.graph{background:#111518;border-radius:9px;padding:12px 16px;margin-top:13px}
+.graphTitle{justify-content:space-between;font-size:14px}
+.graphTitle b{font-size:22px}
+.graph svg{height:clamp(38px,9vh,100px);width:100%;display:block;margin-top:6px}
+#traceDesc{margin:4px 0 17px}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#30393c;color:white;border:1px solid #53636b;border-radius:12px;box-shadow:0 8px 40px #0008;max-width:95vw;z-index:4}
+@media(min-width:950px) and (max-height:810px){
+ nav{min-height:60px}.heading{padding:16px 0}.thead{min-height:42px}.athlete{min-height:clamp(51px,calc((100dvh - 258px)/8),76px)}.foot{padding:10px 0}.read{font-size:24px}.watt{font-size:28px}.who strong{font-size:17px}
+}
+@media(max-width:1050px){
+ .row{grid-template-columns:1.46fr 1fr 1fr .7fr 1.06fr .8fr 1.17fr 16px;gap:12px}
+ .controls .compact,.actions .optional{display:none}
+ .actions{gap:4px}nav{gap:22px}.tabs{gap:14px}.brand{font-size:23px}.controls{gap:6px}
+}
+@media(max-width:850px){
+ nav{flex-wrap:wrap;gap:8px 20px;min-height:0;padding-top:14px}
+ .tabs{order:3;width:100%;gap:24px}.tabs button{min-height:43px}
+ .heading{flex-wrap:wrap;gap:12px;padding:18px 0}
+ .row{grid-template-columns:1.52fr 1fr .91fr .69fr 1.05fr .8fr 14px;gap:12px}
+ .row .trend{display:none}.num{display:none}
+ .steps{gap:18px}.intro{gap:22px}.radar{transform:scale(.8);margin:-12px}
+ .sensorRow{grid-template-columns:1.3fr 1.45fr .9fr 1fr}.pkt{display:none}
+ .heading .hint{font-size:13px}.foot{align-items:start;flex-wrap:wrap}.actions button{font-size:13px;padding:8px}
+}
+@media(max-width:620px){
+ :root{--pad:14px}
+ .availability{font-size:12px;gap:5px}.availability .slash{margin:0 1px}
+ .brand{font-size:20px;gap:6px}.brand svg{width:30px}.brand b{font-size:10px;padding-left:6px}.pill{font-size:12px;padding:5px 9px}
+ nav{gap:9px 7px}.actions{gap:4px}.actions .icon{padding:5px}.actions button.line{padding:7px 8px;font-size:12px}
+ .heading{align-items:flex-start}.heading h1{font-size:26px}.heading .controls{width:100%;justify-content:space-between}
+ .heading .controls button{font-size:13px}.switch button{padding:6px 11px}
+ .athlete{grid-template-columns:1.02fr 1.05fr .96fr;gap:9px 16px;padding:13px 16px;grid-template-areas:"name name arrow" "watts pulse rpm" "bar hzone chart";min-height:118px}
+ .athlete .name{grid-area:name}.athlete .last{grid-area:arrow}
+ .athlete .watt{grid-area:watts}.athlete .hval{grid-area:pulse}.athlete .cval{grid-area:rpm}
+ .athlete .trend{grid-area:chart;display:block}.trend svg{height:29px}
+ .athlete .zoneGauge{gap:3px;max-width:122px}
+ .athlete .hrZone{grid-area:hzone}.athlete .powerZone{grid-area:bar}
+ .athlete .zoneTop strong{font-size:14px}
+ .athlete .zoneTop small{font-size:11px}
+ .athlete .zoneStrip{height:4px;gap:2px}
+ .athlete .zoneStrip i.mark:after{height:9px}
+ .athlete .zoneTop .zoneEmpty{font-size:11px}
+ .graph .zoneLegend b,.zoneLegend b{font-size:12px}
+ .graph .zoneLegend small,.zoneLegend small{font-size:10px;letter-spacing:-.3px}
+ .graph .zoneLegend,.zoneLegend{gap:3px}
+ .zoneLegend em{font-size:10px}
+ .who{display:flex;align-items:center;gap:8px}.who strong{font-size:17px}.num{display:block;font-size:12px}
+ .athlete .unit{display:inline!important;font-size:11px;white-space:nowrap}
+ .read,.watt{font-size:23px}.row.thead{display:none}.athlete:nth-child(2){border-top:0}
+ .intro{padding:24px 20px}.radar{display:none}.intro h2,dialog h2{font-size:21px}
+ .steps{grid-template-columns:1fr;gap:22px;margin:22px 4px}.steps b{display:none}
+ .status{flex-wrap:wrap;gap:12px}.sensorRow{grid-template-columns:1fr 1fr;gap:6px;padding:13px 14px}
+ .sensorRow .reading{text-align:right;font-size:16px}
+ .sensorRow.thead{display:none}.sensorRow:nth-child(2){border-top:0}
+ .sensorRow button{padding:7px 10px}.sensorRow .sensorID{font-size:14px}
+ dialog{padding:17px}.foot{gap:9px}.dialogEnd button{padding:8px}
+}
+@media(min-width:621px){.read .unit,.watt .unit{display:none}}
+@media(max-width:440px){.actions #exit{padding:3px}.tabs{justify-content:space-between;gap:6px}.tabs button{font-size:14px}.actions #mode{font-size:11px;padding:5px 7px;gap:5px}}
+@media(max-width:350px){.athlete{gap:8px 4px;padding:12px 9px}.availability{font-size:11px;gap:3px}.brand{font-size:17px}.actions .line{font-size:11px}.read,.watt{font-size:20px}}
+@media(min-width:621px) and (max-width:940px){.thead{font-size:12px}.row{gap:10px}.thead .cell{gap:4px}.thead .cell svg{display:none}.athlete .who small{font-size:11px;white-space:normal}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:745px){.ftpHead span{display:none}}
+@media(max-width:510px){
+ .zoneLegend.ftpLegend{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .zoneLegend.ftpLegend small,.zoneLegend.ftpLegend em,.graph .zoneLegend.ftpLegend small{font-size:11px}
+ .zoneLegend.ftpLegend span{gap:2px}
+ .zoneLegend.ftpLegend b{margin-top:2px}
+ .zoneLegend.ftpLegend small{padding-bottom:3px}
+ .graph .zoneInfo{font-size:12px}
+}
+@media(max-width:380px){.graph{padding-inline:10px}.athlete .zoneTop small{font-size:10px}.athlete .zoneStrip{gap:2px}}
+@media(max-height:825px){
+ #trace .graph svg{height:clamp(34px,6.2vh,51px);margin-top:2px}
+ #trace .graph{margin-top:7px;padding-block:7px}
+ #trace .zoneInfo{margin-top:6px}
+ #trace .zoneLegend{margin-top:6px}
+ #trace .zoneLegend b{margin-top:3px}
+ #trace .zoneLegend small{padding-bottom:3px}
+ #trace .dialogEnd{margin-top:8px}
+ #edit{padding-block:15px}
+ #edit label{margin-top:10px}
+ #edit input,#edit select{padding-block:8px;margin-top:4px}
+ #edit .dialogEnd{margin-top:12px}
+}
+</style>
+</head>
+<body>
+<header><nav class="shell">
+<div class="brand"><svg width="39" height="32" viewBox="0 0 39 32" aria-hidden="true"><path d="M0 28 13 4h8L8 28zm12 0L25 4h12l-4 7h-5l-2.5 4.5h11L30 28zm11-5h3.7l1.7-3H25z" fill="#c4f864" fill-rule="evenodd"/></svg>bikenergy <b>LIVE</b></div>
+<div class="tabs">
+<button id="teamTab">Команда</button>
+<button id="sensorTab">Датчики ANT+</button>
+</div>
+<div class="actions">
+<span id="mode" class="pill" role="status">…</span>
+<button id="toggle" class="line" hidden>Демо</button>
+<button id="exit" class="icon" title="Завершить работу программы" aria-label="Завершить работу программы" hidden></button>
+</div>
+</nav></header>
+<main class="shell">
+<section id="teamPage" hidden>
+<div class="heading"><div><h1>Табло команды</h1><div id="summary" class="availability"></div></div>
+<div class="controls">
+<span class="hint compact">Мощность</span>
+<div class="switch"><button id="now">Сейчас</button><button id="avg" class="active">3 с</button></div>
+<button class="line" id="addRider"></button><button class="icon line" id="full" aria-label="На весь экран" title="На весь экран"></button>
+</div></div>
+<div id="teamNote"></div>
+<div id="board" class="board"></div>
+<div class="foot"><span id="footLeft"></span><span id="footRight"></span></div>
+</section>
+<section id="sensorPage" hidden>
+<div class="heading"><div><h1>Датчики ANT+</h1><p class="hint" id="deviceText"></p></div>
+<div class="controls"><button id="newRider" class="line"></button><button id="scan"></button></div></div>
+<div id="feedback"></div>
+<div id="sensors" class="surface"></div>
+<div class="steps">
+<div><b>01</b><h3>Включи датчики</h3><p>Надень нагрудный ремень и покрути педали. Оставь BLOCKS управлять станком. На ноутбуке закрой Zwift и Garmin Express.</p></div>
+<div><b>02</b><h3>Сверь номера</h3><p>FE-C означает станок, PWR — измеритель мощности, HR — пульсометр. Один станок может появиться и как FE-C, и как PWR.</p></div>
+<div><b>03</b><h3>Собери профиль</h3><p>Нажми «Привязать» и укажи источники в одном профиле. Включай датчики по очереди или сверяй их номера с велокомпьютером.</p></div>
+</div>
+<details class="details" id="info"><summary>Диагностика USB и приёма</summary><div class="diag"><pre id="log"></pre><button class="line" id="copy">Копировать отчёт</button></div>
+<p class="hint">Отчёт не содержит имён и показаний спортсменов. Драйверы программа не меняет.</p></details>
+</section>
+<div id="closed" class="intro" hidden><h2>Табло закрыто. Можно закрыть вкладку.</h2></div>
+</main>
+<dialog id="edit"><form id="profile">
+<div class="dialogHead"><h2 id="formTitle"></h2><button type="button" class="icon close" aria-label="Закрыть"></button></div>
+<label>Имя спортсмена<input required id="name" maxlength="42" autocomplete="off" placeholder="Например, Александр"></label>
+<div class="subgrid">
+<label>FTP, Вт<input type="number" id="ftp" min="1" max="1000" placeholder="Необязательно"></label>
+<label>Порог ЧСС, уд/мин<input type="number" id="lt" min="40" max="240" placeholder="Необязательно"></label>
+</div>
+<div id="ftpPreview" class="zonePreview"></div>
+<div id="ltPreview" class="zonePreview"></div>
+<label>Мощность<select id="p"></select></label>
+<label>Каденс<select id="c"></select></label>
+<label>Пульс<select id="h"></select></label>
+<p id="formHint"></p><p class="problem" id="formError" role="alert"></p>
+<div class="dialogEnd"><button id="remove" type="button" class="danger">Удалить</button><div class="flex" style="margin-left:auto"><button type="button" id="refresh" class="line">Обновить</button><button type="submit" class="primary" id="save">Сохранить</button></div></div>
+</form></dialog>
+<dialog id="trace">
+<div class="dialogHead"><h2 id="traceHeading"></h2><button class="icon close" aria-label="Закрыть"></button></div>
+<p class="hint" id="traceDesc"></p><div id="plot"></div>
+<div class="dialogEnd"><span class="hint">Последние 60 секунд</span><button class="line" id="change">Изменить профиль</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const token='__SESSION_KEY__';
+const connected=/^[a-f0-9]{48}$/.test(token)&&location.hostname==='127.0.0.1';
+const $=id=>document.getElementById(id);
+const icons={
+ plus:'M12 5v14M5 12h14',
+ right:'M9 5l7 7-7 7',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',
+ close:'M6 6l12 12M18 6 6 18',
+ off:'M12 3v9M6 5.5a9 9 0 1 0 12 0',
+ radio:'M8 8a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M12 11a1 1 0 1 0 .01 2A1 1 0 0 0 12 11',
+ heart:'M20.5 5.8c-2-2.6-6.3-2.4-8.5.8-2.2-3.2-6.5-3.4-8.5-.8C.1 10.5 5.9 16.3 12 21c6.1-4.7 11.9-10.5 8.5-15.2Z',
+ crank:'M17.5 5.8A8 8 0 1 0 20 12M12 12l6-8h4M12 10.7a1.3 1.3 0 1 0 .01 2.6A1.3 1.3 0 0 0 12 10.7',
+ power:'M13 2 4 14h7l-1 8 10-13h-8z',
+ stop:'M5 5h14v14H5z',
+};
+function icon(k,w=18,c='currentColor'){return '<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+icons[k]+'"/></svg>'}
+const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const num=v=>v==null?'—':v;
+const clock=sec=>[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(v=>String(v).padStart(2,'0')).join(':');
+let toastTimer;
+function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3800)}
+function show(id,on){$(id).hidden=!on}
+function pill(el,label,css){el.className='pill '+css; el.innerHTML='<i class="dot"></i>'+esc(label);el.title=label}
+function label(s){return s.kind+' #'+s.number}
+function selectedSource(r,field){return field==='c'?(r.c||r.p):r[field]}
+// Нижние границы Z2–Z5 округляем один раз, до сравнения с целым пульсом.
+// При пороге 165 это 129, 145, 155, 162. В процентах отображение округляется отдельно.
+const HR_COLORS=['#b0beca','#72c8ff','#66e3ad','#ffbb63','#ff798b'];
+const HR_NAMES=['Восстановление','Выносливость','Темпо','Порог','Высокая интенсивность'];
+function heartRanges(lt){
+ if(!Number.isInteger(lt)||lt<40||lt>240)return null;
+ const limits=[78,88,94,98,115].map(p=>Math.round(lt*p/100));
+ return limits.map((x,i)=>{
+  const low=i?limits[i-1]:1,high=i===4?x:x-1;
+  return {low,high,label:i?low+'–'+high:'≤'+high};
+ });
+}
+function heartState(h,lt){
+ const ranges=heartRanges(lt);
+ if(!Number.isFinite(h)||h<1||h>=255||!ranges)return null;
+ const index=ranges.findIndex(r=>h<=r.high),above=index<0;
+ const i=above?4:index;
+ const band=ranges[i],ratio=Math.min(1,Math.max(0,(h-band.low)/Math.max(1,band.high-band.low)));
+ return {i,above,code:above?'>Z5':'Z'+(i+1),color:HR_COLORS[i],pct:(h*100/lt).toFixed(1).replace('.',','),
+         name:above?'Выше шкалы':HR_NAMES[i],pos:8+84*ratio,range:above?'>'+band.high:band.label};
+}
+// В таблице мощности заданы верхние границы Z1–Z5. Сравниваем целые ватты,
+// не округлённый процент. Верхней границы для Z6 нет.
+const POWER_LIMITS=[55,75,90,105,120];
+const POWER_COLORS=[...HR_COLORS,'#c497ff'];
+const POWER_NAMES=[...HR_NAMES,'Анаэробная'];
+function powerRanges(ftp){
+ if(!Number.isInteger(ftp)||ftp<1||ftp>1000)return null;
+ const bounds=POWER_LIMITS.map(n=>Math.round(ftp*n/100));
+ return [...bounds,Infinity].map((high,i)=>{
+  const low=i?bounds[i-1]+1:0;
+  const label=!i?'≤'+high:high===Infinity?'≥'+low:low>high?'—':low===high?String(low):low+'–'+high;
+  const pct=!i?'≤'+POWER_LIMITS[0]:high===Infinity?'>'+POWER_LIMITS[POWER_LIMITS.length-1]:(POWER_LIMITS[i-1]+1)+'–'+POWER_LIMITS[i];
+  return {low,high,label,pct:pct+'%'};
+ });
+}
+function powerState(w,ftp){
+ const ranges=powerRanges(ftp);
+ if(!Number.isFinite(w)||w<0||!ranges)return null;
+ const i=ranges.findIndex(band=>w<=band.high);
+ const {low,high,label}=ranges[i],offset=Math.max(0,w-low);
+ // В открытой Z6 метка сдвигается вправо без условного максимума мощности.
+ const ratio=high===Infinity?offset/(offset+ftp*.30):high===low ? 0.5 : offset/(high-low);
+ return {i,code:'Z'+(i+1),color:POWER_COLORS[i],pct:(w*100/ftp).toFixed(1).replace('.',','),
+         name:POWER_NAMES[i],pos:8+84*ratio,range:label};
+}
+const POWER={colors:POWER_COLORS,names:POWER_NAMES,unit:'Вт',source:'FTP',suffix:'% FTP',
+  noSignal:'Нет данных о мощности',missing:'Нет FTP',hint:'Для зон Z1–Z6 укажи FTP в профиле.'};
+const PULSE={colors:HR_COLORS,names:HR_NAMES,unit:'уд/мин',source:'ЧСС',suffix:'% от порога',
+  noSignal:'Нет данных о пульсе',missing:'Нет порога',hint:'Для зон Z1–Z5 укажи порог ЧСС в профиле.'};
+function drawGauge(el,scale,z,reading){
+ const info=z?z.code+' · '+z.name+' · '+z.range+' '+scale.unit+' · '+z.pct+scale.suffix:
+    reading==null?scale.noSignal:scale.hint;
+ const text=z?'<strong style="color:'+z.color+'">'+esc(z.code)+'</strong><small>'+z.pct+'%</small>':
+    reading==null?'<strong class="empty">—</strong>':'<span class="zoneEmpty">'+scale.missing+'</span>';
+ el.classList.toggle('unknown',!z);
+ el.setAttribute('aria-label',info);el.title=info;
+ const bars=scale.colors.map((color,i)=>{
+   const marker=z&&z.i===i?' class="mark"':'';
+   const css=z?'--band:'+color+';--pos:'+z.pos.toFixed(2)+'%':'';
+   return '<i'+marker+' style="'+css+'"></i>';
+ }).join('');
+ el.innerHTML='<span class="zoneTop">'+text+'</span><span class="zoneStrip" aria-hidden="true">'+bars+'</span>';
+}
+function zoneLegend(scale,ranges,z=null){
+ if(!ranges)return '';
+ const power=scale===POWER;
+ return '<div class="zoneLegend '+(power?'ftpLegend':'hrLegend')+'" aria-label="Границы зон '+scale.source+', '+scale.unit+'">'+ranges.map((b,i)=>
+  '<span style="--band:'+scale.colors[i]+'"'+(z&&!z.above&&z.i===i?' class="isHere" aria-current="true"':'')+
+  ' title="'+scale.names[i]+'"><b>Z'+(i+1)+'</b>'+(power?'<em>'+esc(b.pct)+'</em>':'')+
+  '<small>'+b.label+(power&&b.label!=='—'?' Вт':'')+'</small></span>').join('')+'</div>';
+}
+function zoneDetail(scale,ranges,z){
+ if(!ranges)return '<div class="zoneInfo '+(scale===POWER?'noFTP':'noLT')+'">'+scale.hint+'</div>';
+ const label=z?'<strong style="color:'+z.color+'">'+esc(z.code)+' · '+z.name+'</strong> · '+z.pct+scale.suffix:scale.noSignal;
+ return '<div class="zoneInfo">'+label+'</div>'+zoneLegend(scale,ranges,z);
+}
+function previewZones(){
+ const hr=heartRanges($('lt').valueAsNumber),power=powerRanges($('ftp').valueAsNumber);
+ $('ftpPreview').innerHTML=power?'<p>Зоны мощности, % FTP и Вт</p>'+zoneLegend(POWER,power):'';
+ $('ltPreview').innerHTML=hr?'<p>Зоны ЧСС, уд/мин</p>'+zoneLegend(PULSE,hr):'';
+}
+for(const key of ['ftp','lt'])$(key).addEventListener('input',previewZones);
+const defaultState=()=>({mode:'idle',seconds:0,message:'Приём не запущен',riders:[],sensors:[],revision:0,details:[],bad:0,missing:0});
+let state=defaultState(),demo=!connected,view=demo?'team':'sensors',chooseView=true,avg=true,busy=false,down=false,ended=false;
+let historyMap=new Map(),lastStamp=null,editID=null,traceID=null,editRevision=0,lastBoard='',lastList='',requestNo=0,lastResponse=0,lastSeen=Date.now();
+const sampleNames=['Александр','Софья','Сергей','Станислав','Ирина','Максим','Андрей','Денис'];
+const sampleFTP=[265,200,291,255,215,268,250,230];
+const sample=sampleNames.map((name,i)=>({id:'sample'+i,name,ftp:sampleFTP[i],lt:165+(i%3)*3,p:(i?'17:':'11:')+(44120+i),h:'120:'+(82310+i),c:''}));
+const startDemo=Date.now();
+function demoPoints(i,t){
+ const angle=i*12+t*.14, target=[.924,.8,.71,1.09,1.09,.98,.49,.89][i]+(i===3 ? .21*(1+Math.tanh(3*Math.sin((t-72)*.12)))/2:0);
+ const w=Math.max(0, Math.round(sampleFTP[i]*(target+.033*Math.sin(angle)+.022*Math.cos(t*.32+i)+.012*Math.sin(t*1.314+i)-.16*(1-Math.tanh((t-17-(i%3)*4)/2))/2)));
+ const c=Math.round([92,96,85,102,88,90,79,87][i]+Math.sin(angle+1.5)*3+1.5*Math.cos(angle*3));
+ const h=i===6?null:Math.round([158,151,140,172,166,167,128,126][i]+Math.sin(angle*.7)*(i===0?5:3)-7*(1-Math.tanh((t-22)/7))/2);
+ return {w,c,h};
+}
+function sampleState(t){
+ let sensors=[];
+ sample.forEach((r,i)=>{
+  const {w,c,h}=demoPoints(i,t);
+  const mean=Math.round((w+demoPoints(i,t-1).w+demoPoints(i,t-2).w)/3);
+  sensors.push({key:r.p,kind:i?'FE-C':'PWR',number:44120+i,w,c,avg:mean,packets:4*(t+1),age:.1,alive:true});
+  if(h!=null)sensors.push({key:r.h,kind:'HR',number:82310+i,h,packets:4*t,age:.2,alive:true});
+ });
+ return {...defaultState(),seconds:t,mode:'demo',riders:sample,sensors};
+}
+function metrics(r,st=state){
+ const find=id=>st.sensors.find(d=>d.key===id);
+ const p=find(r.p),c=find(selectedSource(r,'c')),h=find(r.h);
+ const w=avg?p?.avg:p?.w;
+ return {w:w??null,h:h?.h??null,c:c?.c??null};
+}
+function remember(st){
+ const stamp=st.seconds;
+ if(lastStamp===stamp)return;
+ if(lastStamp!==null&&stamp<lastStamp)historyMap.clear();
+ for(const r of st.riders){
+  let a=historyMap.get(r.id)||[];
+  a=a.filter(x=>stamp-x.t<60);
+  if(a.length&&stamp-a[a.length-1].t>1)a.push({t:stamp-1});
+  const src=st.sensors.find(s=>s.key===r.p);a.push({t:stamp,...metrics(r,st),raw:src?.w,mean:src?.avg});historyMap.set(r.id,a);
+ }
+ lastStamp=stamp;
+}
+function resetHistory(){
+ historyMap.clear();lastStamp=null;
+ if(demo){
+  const t=Math.floor((Date.now()-startDemo)/1000)+76;
+  for(let i=t-59;i<t;i++)remember(sampleState(i));
+  state=sampleState(t);
+ }
+ remember(state);
+}
+function spark(id,field,color,large=false){
+ const arr=historyMap.get(id)||[],values=arr.map(p=>p[field]).filter(Number.isFinite);
+ const height=large?90:44,width=large?580:172;
+ if(!values.length)return '<svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none"><path stroke="#394246" stroke-dasharray="3 6" d="M0 '+height/2+'H'+width+'"/></svg>';
+ const lo=Math.min(...values),hi=Math.max(...values),half=Math.max((hi-lo)*.59,field==='w'?16:6),mid=(hi+lo)/2;
+ let seg=[],parts=[],end='';
+ function finish(){
+  if(!seg.length)return;
+  let [x1]=seg[0],[x2,y2]=seg[seg.length-1];
+  const d='M'+seg.map(p=>p.join(',')).join('L');
+  parts.push('<path d="'+d+'L'+x2+','+height+'H'+x1+'Z" fill="'+color+'" opacity=".075"/><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+(large?2.3:1.8)+'" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>');
+  end='<circle cx="'+x2+'" cy="'+y2+'" r="2.6" fill="'+color+'"/>';seg=[];
+ }
+ for(const p of arr){
+  if(p[field]==null){finish();end='';continue}
+  const x=3+(59-(state.seconds-p.t))/59*(width-6),y=height/2-(p[field]-mid)/half*(height/2-5);
+  seg.push([x.toFixed(1),y.toFixed(1)]);
+ }
+ finish();
+ return '<svg role="img" aria-label="Минимум '+lo+', максимум '+hi+'" viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none"><path d="M0 '+height/2+'H'+width+'" stroke="#364044" stroke-dasharray="2 5"/>'+parts.join('')+end+'</svg>';
+}
+$('full').innerHTML=icon('full');$('exit').innerHTML=icon('off',19);
+for(const e of document.querySelectorAll('.close')){e.innerHTML=icon('close',21);e.onclick=()=>e.closest('dialog').close()}
+for(const id of ['addRider','newRider'])$(id).innerHTML=icon('plus')+'Спортсмен';
+function selectView(page){
+ view=page;show('teamPage',page==='team');show('sensorPage',page==='sensors');
+ for(const id of ['team','sensor'])$(id+'Tab').classList.toggle('active',view.startsWith(id));
+ render();
+}
+function buttonAction(type){return '<button class="primary" data-action="'+type+'">'+icon(type==='add'?'plus':'radio')+(type==='add'?'Добавить спортсмена':'К датчикам')+'</button>'}
+function note(text,action,isError=false){return '<div class="status '+(isError?'error':'')+'"><p>'+esc(text)+'</p>'+action+'</div>'}
+function blank(title,body,action=''){
+ return '<div class="intro"><div class="radar">'+icon('radio',41)+'<i class="dot"></i><i class="dot"></i></div><div class="text"><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p>'+action+'</div></div>';
+}
+function renderTeam(){
+ const arr=state.riders,reading=arr.map(r=>metrics(r)),active=reading.filter(m=>m.w!=null||m.h!=null||m.c!=null).length;
+ const all=reading.filter(m=>m.w!=null&&m.h!=null&&m.c!=null).length;
+ $('summary').innerHTML='<span class="dot '+(active?'live':'dim')+'"></span> На связи <b>'+active+' из '+arr.length+'</b><span class="slash">/</span> Все 3 показателя <b>'+all+' из '+arr.length+'</b><span class="slash">/</span><b>'+clock(state.seconds)+'</b>';
+ show('addRider',!demo);
+ const teamNote=state.problem?note(state.problem,'',true):!demo&&state.mode!=='live'&&arr.length?note(state.message,buttonAction('sensor'),state.mode==='error'):'';
+ if($('teamNote').dataset.view!==teamNote){$('teamNote').dataset.view=teamNote;$('teamNote').innerHTML=teamNote;}
+ const key=arr.map(r=>r.id+'-'+r.name).join('|')+'-'+state.mode;
+ if(key!==lastBoard){
+  lastBoard=key;
+  $('board').innerHTML=arr.length?
+  '<div class="row thead"><span>Спортсмен</span><span class="cell wattHead">'+icon('power',16,'#c4f864')+'Мощность, Вт</span><span class="ftpHead" title="Зона мощности и процент от личного FTP"><span>Зона, </span>% FTP</span><span class="cell">'+icon('heart',16,'#ff8796')+'Пульс</span><span title="Зона и процент от индивидуального порога ЧСС">Зона ЧСС</span><span class="cell">'+icon('crank',16,'#73caff')+'Каденс</span><span class="trend">Мощность · 60 с</span><span></span></div>'+
+   arr.map((r,i)=>'<button class="row athlete" data-athlete="'+esc(r.id)+'"><span class="name"><span class="num">'+String(i+1).padStart(2,'0')+'</span><span class="who"><strong>'+esc(r.name)+'</strong><small></small></span></span><span class="read watt"></span><span class="zoneGauge powerZone"></span><span class="read hval"></span><span class="zoneGauge hrZone"></span><span class="read cval"></span><span class="trend"></span><span class="last">'+icon('right')+'</span></button>').join(''):
+   blank('Добавь первого спортсмена','На вкладке «Датчики ANT+» включи приём. В профиле укажи источники мощности, каденса и пульса.',state.mode==='live'?buttonAction('add'):buttonAction('sensor'));
+ }
+ document.querySelectorAll('.athlete').forEach((row,i)=>{
+  const {w,h,c}=reading[i],r=arr[i],wZone=powerState(w,r.ftp),color=wZone?.color||'#758086';
+  const missing=[w==null?'мощности':'',h==null?'ЧСС':'',c==null?'каденса':''].filter(Boolean);
+  const s=row.querySelector('.who small');
+  s.textContent=missing.length===3?'Нет данных':missing.length?'Нет '+missing.join(' и '):'';
+  s.hidden=!missing.length;
+  const put=(klass,v,unit,tint='')=>{
+   const el=row.querySelector(klass);
+   el.innerHTML=num(v)+' <span class="unit">'+unit+'</span>';el.style.color=tint;el.classList.toggle('empty',v==null);
+  };
+  put('.watt',w,'Вт');put('.hval',h,'уд/мин',h!=null&&r.lt&&h>=r.lt?'var(--red)':'');put('.cval',c,'об/мин');
+  drawGauge(row.querySelector('.powerZone'),POWER,wZone,w);
+  drawGauge(row.querySelector('.hrZone'),PULSE,heartState(h,r.lt),h);
+  row.querySelector('.trend').innerHTML=spark(r.id,'w',color);
+ });
+ $('footLeft').textContent=demo?'Демонстрационные данные · приёмник не используется':'Нажми на строку, чтобы открыть графики и профиль.';
+ $('footRight').textContent='Мощность · % FTP　 Пульс · % от порога ЧСС';
+}
+function renderSensors(){
+ const live=state.mode==='live',starting=state.mode==='starting',pending=starting||state.mode==='stopping';
+ const found=state.sensors.filter(s=>s.alive).length;
+ $('deviceText').textContent=demo?'Вымышленные номера для знакомства с интерфейсом':live?'Активных источников · '+found+'   /   '+clock(state.seconds):'Прямой приём с датчиков на этом компьютере';
+ const button=$('scan');
+ show('scan',!demo);show('newRider',!demo);
+ button.disabled=busy||pending;
+ button.className=live?'line':'primary';
+ button.innerHTML=icon(live?'stop':'radio',18)+(live?'Остановить':pending?'Подключение…':state.mode==='error'?'Повторить':'Начать приём');
+ let html='';
+ if(state.mode==='error'||down)html=note(state.message,'<button class="line" data-action="report">Диагностика</button>',true);
+ else if(live&&state.missing>0&&!found)html=note('Сообщения поступают без номера ANT+. Привязка к спортсменам невозможна. Проверь отчёт ниже.','',true);
+ else if(live&&found)html=note('Видны датчики поблизости. Выбери только устройства участников группы с их согласия.','');
+ if(state.problem)html+=note(state.problem,'',true);
+ if($('feedback').dataset.view!==html){$('feedback').dataset.view=html;$('feedback').innerHTML=html;}
+ const items=state.sensors;
+ const listKey=items.map(s=>s.key).join()+'-'+state.mode+'-'+state.revision;
+ if(lastList!==listKey){
+  lastList=listKey;
+  $('sensors').innerHTML=items.length?
+   '<div class="sensorRow thead"><span>Профиль и номер</span><span>Показания</span><span class="pkt">Пакеты</span><span>Сигнал</span><span></span></div>'+
+    items.map(s=>'<div class="sensorRow item"><div class="sensorID">'+esc(label(s))+'<small>'+esc({'PWR':'Измеритель мощности','FE-C':'Велостанок','HR':'Пульсометр','S+C':'Скорость и каденс','CAD':'Каденс'}[s.kind])+'</small></div><div class="reading"></div><span class="pkt dim"></span><span class="signal"></span><button></button></div>').join(''):
+   live?blank('Жду сигнал датчиков','Поднеси работающий датчик на 1–2 метра к приёмнику. Для Rally 210 проверь, разрешены ли открытые подключения. Для других датчиков проверь поддержку ANT+.'):
+   pending?blank('Настраиваю приёмник','Подожди несколько секунд.'):
+   blank('Начни с одного велосипеда','Вставь USB-приёмник и нажми «Начать приём». Во время теста можно одновременно использовать BLOCKS на телефоне и вести запись на Garmin Edge.', '<button class="line" data-action="demo">Посмотреть демо на 8 человек</button>');
+ }
+ document.querySelectorAll('.sensorRow.item').forEach((el,i)=>{
+  const s=items[i],owner=state.riders.find(r=>[r.p,r.c,r.h].includes(s.key));
+  el.querySelector('.reading').textContent=[s.w!=null?s.w+' Вт':'',s.c!=null?s.c+' об/мин':'',s.h!=null?s.h+' уд/мин':''].filter(Boolean).join(' · ')||'—';
+  el.querySelector('.pkt').textContent=s.packets;
+  const signal=el.querySelector('.signal');signal.className='signal hint '+(s.alive?'live':'');
+  signal.textContent=s.alive?'В сети':Math.floor(s.age)+' с назад';
+  const b=el.querySelector('button');b.textContent=owner?owner.name:'Привязать';b.className=owner?'assigned':'assign';
+  b.onclick=()=>owner?openEdit(owner.id):openEdit(null,s);
+ });
+ $('log').textContent=['bikenergy Live '+(state.version||'0.3.0'),demo?'Демонстрация':state.message,...state.details,'Активных источников · '+found,'Кадров с ошибкой · '+state.bad,'Без номера ANT+ · '+state.missing].join('\n');
+ show('info',!demo);
+}
+function render(){
+ if(ended)return;
+ pill($('mode'),demo?'Демо':down?'Нет связи':state.mode==='live'?'ANT+ в сети':state.mode==='starting'?'Поиск':state.mode==='error'?'Ошибка USB':'Ожидание',demo?'demo':state.mode==='live'?'live':'');
+ $('mode').classList.toggle('hRate',state.mode==='error');
+ $('toggle').textContent=demo?'К приёмнику':'Демо';
+ show('exit',connected);show('toggle',connected&&!['live','starting','stopping'].includes(state.mode));
+ if(view==='team')renderTeam();else renderSensors();
+ if($('trace').open)renderTrace();
+}
+async function api(path,obj){
+ const request=++requestNo;
+ const response=await fetch('/api/'+path,{method:obj?'POST':'GET',cache:'no-store',
+  headers:{'X-Bikenergy':token,'Content-Type':'application/json'},body:obj?JSON.stringify(obj):undefined,
+  signal:AbortSignal.timeout(3500)});
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||'Перезапусти табло через Start.bat.');
+ if(request<lastResponse||ended||demo)return;
+ lastResponse=request;lastSeen=Date.now();down=false;
+ if(data.mode!=='live'||state.mode!=='live')historyMap.clear();
+ state=data;
+ if(chooseView){chooseView=false;if(state.riders.length&&state.mode==='live')selectView('team')}
+ if(state.mode==='live')remember(state);else lastStamp=null;
+ render();
+}
+async function poll(){
+ if(ended)return;
+ if(demo){
+  if(connected)fetch('/api/ping',{headers:{'X-Bikenergy':token},cache:'no-store'}).catch(()=>{});
+  state=sampleState(Math.floor((Date.now()-startDemo)/1000)+76);remember(state);render();
+ }else if(!busy){
+  try{await api('state')}catch(e){if(Date.now()-lastSeen>3500){
+    down=true;state={...state,sensors:[],mode:'error',message:'Нет связи с программой на ноутбуке. Проверь окно Start.bat.'};render();
+  }}
+ }
+ setTimeout(poll,950);
+}
+async function operation(path,obj={}){
+ busy=true;render();
+ try{await api(path,obj);return true}
+ catch(e){const msg=e instanceof TypeError?'Нет связи с программой. Проверь окно Start.bat.':e.message;if($('edit').open)$('formError').textContent=msg;else toast(msg);return false}
+ finally{busy=false;render()}
+}
+function toggleDemo(){
+ if(busy||!connected||state.mode==='live'||state.mode==='starting'||state.mode==='stopping')return;
+ demo=!demo;lastResponse=++requestNo;state=defaultState();lastSeen=Date.now();down=false;lastList=lastBoard='';
+ resetHistory();
+ if(demo)selectView('team');else{selectView('sensors');api('state').catch(()=>toast('Открой Start.bat повторно.'))}
+}
+function openEdit(id=null,sensor=null){
+ if(demo){toast('В деморежиме профили доступны только для просмотра.');return}
+ if(!id&&state.riders.length>=16){toast('Доступно до 16 профилей.');return}
+ editID=id;editRevision=state.revision;
+ const r=state.riders.find(r=>r.id===id)||{};
+ $('formTitle').textContent=id?'Изменить профиль':'Добавить спортсмена';
+ for(const k of ['name','ftp','lt'])$(k).value=r[k]??'';
+ let fields={p:r.p||'',c:r.c||'',h:r.h||''};
+ if(sensor)fields[sensor.kind==='HR'?'h':['CAD','S+C'].includes(sensor.kind)?'c':'p']=sensor.key;
+ previewZones();loadOptions(fields);show('remove',!!id);$('formError').textContent='';$('edit').showModal();
+}
+function loadOptions(values){
+ for(const field of ['p','c','h']){
+  const el=$(field);el.replaceChildren(new Option(field==='c'?'Как у мощности':'Не выбран',''));
+  for(const d of state.sensors){
+   const ok=field==='h'?d.kind==='HR':field==='p'?['FE-C','PWR'].includes(d.kind):d.kind!=='HR';
+   if(!ok)continue;
+   const other=state.riders.find(r=>r.id!==editID&&[r.p,r.c,r.h].includes(d.key));
+   const v=field==='h'?d.h:field==='p'?d.w:d.c;
+   const note=other?'занят · '+other.name:!d.alive?'нет сигнала':v==null?'нет данных':v+({p:' Вт',h:' уд/мин',c:' об/мин'}[field]);
+   const option=new Option(label(d)+' · '+note,d.key);option.disabled=!!other;el.add(option);
+  }
+  const value=values[field];
+  if(value&&![...el.options].some(o=>o.value===value)){
+   const [type,no]=value.split(':');const kind={'11':'PWR','17':'FE-C','120':'HR','121':'S+C','122':'CAD'}[type];el.add(new Option(kind+' #'+no+' · нет сигнала',value));
+  }
+  el.value=value||'';
+ }
+ $('formHint').textContent='Для педалей выбери PWR. Если каденс приходит со станка, укажи его FE-C отдельно. Зоны рассчитываются по личным FTP и порогу ЧСС.';
+}
+$('refresh').onclick=()=>loadOptions({p:$('p').value,c:$('c').value,h:$('h').value});
+$('profile').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const id=editID||'a'+Date.now().toString(36);
+ const row={id,name:$('name').value.trim(),ftp:Number($('ftp').value)||null,lt:Number($('lt').value)||null,p:$('p').value,h:$('h').value,c:$('c').value};
+ if(!row.p&&!row.h&&!row.c){$('formError').textContent='Выбери хотя бы один источник данных. Если датчик проснулся только что, нажми «Обновить».';return}
+ const riders=editID?state.riders.map(r=>r.id===id?row:r):[...state.riders,row];
+ if(await operation('riders',{riders,revision:editRevision})){
+  $('edit').close();historyMap.delete(id);selectView('team');toast('Профиль сохранён на ноутбуке');
+ }
+};
+$('remove').onclick=async()=>{
+ if(!editID||!confirm('Удалить этот профиль и его привязки с ноутбука?'))return;
+ if(await operation('riders',{riders:state.riders.filter(r=>r.id!==editID),revision:editRevision})){
+  historyMap.delete(editID);$('edit').close();toast('Профиль удалён');
+ }
+};
+function renderTrace(){
+ const r=state.riders.find(a=>a.id===traceID);if(!r){$('trace').close();return}
+ const m=metrics(r);
+ $('traceHeading').textContent=r.name;
+ $('traceDesc').textContent=(demo?'Демонстрация · ':'')+(r.ftp?'FTP '+r.ftp+' Вт':'FTP не задан')+(r.lt?' · порог ЧСС '+r.lt:'');
+ $('plot').innerHTML=[['w',avg?'Мощность за 3 с':'Мощность','Вт',powerState(m.w,r.ftp)?.color||'#c4f864','p'],['h','Пульс','уд/мин','#ff8796','h'],['c','Каденс','об/мин','#73caff','c']].map(([f,title,unit,color,key])=>{
+  let samples=(historyMap.get(r.id)||[]).map(x=>x[f]).filter(Number.isFinite);
+  const src=selectedSource(r,key),dev=state.sensors.find(s=>s.key===src);
+  return '<div class="graph"><div class="graphTitle"><span>'+title+'</span><b style="color:'+color+'">'+num(m[f])+' <span class="unit">'+unit+'</span></b></div>'+spark(r.id,f,color,true)+'<div class="diag hint"><span>'+esc(dev?label(dev):src?'Нет сигнала · '+src.split(':')[1]:'Нет привязки')+'</span><span>'+(samples.length?'Мин. '+Math.min(...samples)+' · макс. '+Math.max(...samples):'Нет данных')+'</span></div>'+(f==='w'?zoneDetail(POWER,powerRanges(r.ftp),powerState(m.w,r.ftp)):
+   f==='h'?zoneDetail(PULSE,heartRanges(r.lt),heartState(m.h,r.lt)):'')+'</div>';
+ }).join('');
+ show('change',!demo);
+}
+function smoothing(value){
+ if(avg===value)return;avg=value;$('now').classList.toggle('active',!avg);$('avg').classList.toggle('active',avg);
+ for(const list of historyMap.values())for(const v of list)v.w=avg?v.mean:v.raw;
+ render();
+}
+$('change').onclick=()=>{$('trace').close();openEdit(traceID)};
+$('board').onclick=e=>{
+ const row=e.target.closest('[data-athlete]');if(!row)return;
+ traceID=row.dataset.athlete;renderTrace();$('trace').showModal()
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-action]');if(!b)return;
+ if(b.dataset.action==='report'){$('info').open=true;$('info').scrollIntoView({behavior:'smooth'})}else if(b.dataset.action==='demo')toggleDemo();else if(b.dataset.action==='add')openEdit();else selectView('sensors')
+});
+$('teamTab').onclick=()=>selectView('team');$('sensorTab').onclick=()=>selectView('sensors');
+$('avg').onclick=()=>smoothing(true);$('now').onclick=()=>smoothing(false);
+$('scan').onclick=()=>operation(state.mode==='live'?'stop':'start');
+$('newRider').onclick=$('addRider').onclick=()=>openEdit();
+$('toggle').onclick=toggleDemo;
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('На компьютере можно развернуть окно клавишей F11.')}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('log').textContent);toast('Отчёт скопирован')}catch(e){const sel=window.getSelection();sel.selectAllChildren($('log'));toast('Выделено. Нажми Ctrl+C.')}};
+$('exit').onclick=async()=>{
+ if(!confirm('Завершить программу и освободить приёмник?'))return;
+ if(await operation('exit')){ended=true;show('teamPage',false);show('sensorPage',false);show('closed',true);document.querySelector('header').hidden=true}
+};
+if(!connected){$('toggle').hidden=true;$('exit').hidden=true}
+if(demo)resetHistory();
+selectView(view);poll();
+</script>
+</body></html>
