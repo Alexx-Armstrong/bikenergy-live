@@ -16,7 +16,48 @@ from telemetry import Pool
 
 BASE = Path(__file__).resolve().parent
 DEFAULT = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'bikenergy-live' / 'riders.json'
-VERSION = '0.3.0'
+VERSION = '0.4.0'
+
+
+def check_zone_settings(row, clean):
+    """Accept 0.3 profiles without settings. Manual limits are absolute, per rider."""
+    lt, maximum = clean['lt'], clean['hrMax']
+    if lt is not None and maximum is not None and lt >= maximum:
+        raise ValueError('Максимальная ЧСС должна быть выше порога ЧСС.')
+    base = row.get('hrBase', 'max' if maximum and not lt else 'lt')
+    if base not in ('lt', 'max'):
+        raise ValueError('Выбери расчёт от порога или максимума ЧСС.')
+    if (lt or maximum) and not (maximum if base == 'max' else lt):
+        raise ValueError('Заполни выбранную основу расчёта ЧСС или выбери другую.')
+    clean['hrBase'] = base
+    for field in ('powerManual', 'hrManual', 'cadenceOff'):
+        flag = row.get(field, False)
+        if type(flag) is not bool:
+            raise ValueError('Неверные параметры профиля.')
+        clean[field] = flag
+    for kind, length, text in [('power', 5, 'мощности'), ('hr', 6, 'ЧСС')]:
+        bounds = row.get(kind + 'Bounds')
+        if bounds is None and not clean[kind + 'Manual']:
+            clean[kind + 'Bounds'] = None
+            continue
+        error = 'Проверь границы зон ' + text + '.'
+        if not isinstance(bounds, list) or len(bounds) != length:
+            raise ValueError(error)
+        if kind == 'hr':
+            # First value is the start of Z1. Last value may leave Z5 open.
+            values = bounds if bounds[-1] is not None else bounds[:-1]
+            if any(type(x) is not int or not 1 <= x <= 254 for x in values):
+                raise ValueError(error)
+            if values[0] > values[1]:
+                raise ValueError(error)
+            tops = values[1:]
+        else:
+            tops = bounds
+            if any(type(x) is not int or not 0 <= x <= 65534 for x in tops):
+                raise ValueError(error)
+        if any(a >= b for a, b in zip(tops, tops[1:])):
+            raise ValueError(error + ' Верхние границы должны возрастать.')
+        clean[kind + 'Bounds'] = list(bounds)
 
 
 def check_profiles(raw):
@@ -33,11 +74,12 @@ def check_profiles(raw):
         if not isinstance(name, str) or not 1 <= len(name.strip()) <= 42 or not name.isprintable():
             raise ValueError('Укажи имя длиной от 1 до 42 символов.')
         clean = {'id':uid, 'name':name.strip()}
-        for name_field, lower, upper in [('ftp', 1, 1000), ('lt', 40, 240)]:
+        for name_field, lower, upper in [('ftp', 1, 1000), ('lt', 40, 240), ('hrMax', 40, 254)]:
             value = row.get(name_field)
             if value is not None and (type(value) is not int or not lower <= value <= upper):
-                raise ValueError('Проверь значение FTP и пороговый пульс.')
+                raise ValueError('Проверь FTP, порог и максимальную ЧСС.')
             clean[name_field] = value
+        check_zone_settings(row, clean)
         for field, kinds in [('p', {'11','17'}), ('h', {'120'}), ('c', {'11','17','121','122'})]:
             key = row.get(field, '')
             if not isinstance(key, str):
@@ -50,6 +92,8 @@ def check_profiles(raw):
                     raise ValueError('Этот датчик уже привязан к другому спортсмену.')
                 owners[key] = uid
             clean[field] = key
+        if clean['cadenceOff'] and clean['c']:
+            raise ValueError('Для отключённого каденса не нужен отдельный датчик.')
         result.append(clean)
     return result
 

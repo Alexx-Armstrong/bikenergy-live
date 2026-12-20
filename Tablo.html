@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101315">
 <link rel="icon" href="data:,">
-<title>bikenergy Live 0.3 • Тренерское табло</title>
+<title>bikenergy Live 0.4 • Тренерское табло</title>
 <style>
 :root{color-scheme:dark;--bg:#101315;--surface:#181c1f;--line:#303639;--white:#f4f6f6;--dim:#9ba7ad;--lime:#c4f864;--blue:#73caff;--red:#ff8796;--gold:#ffc06c;--muted:#69757a;--pad:clamp(16px,3.3vw,66px)}
 *{box-sizing:border-box}
@@ -239,6 +239,137 @@ form .problem{color:var(--gold)}
  #edit input,#edit select{padding-block:8px;margin-top:4px}
  #edit .dialogEnd{margin-top:12px}
 }
+#edit{width:min(97vw,1030px);max-width:97vw;max-height:96dvh;overflow:hidden;padding:0}
+#profile{display:flex;flex-direction:column;max-height:calc(96dvh - 3px)}
+.editHeader,.editorFoot{padding:16px 24px;flex:none}
+.editHeader{border-bottom:1px solid var(--line)}
+#editIntro{margin:2px 0 0}
+.editBody{overflow-y:auto;display:grid;grid-template-columns:minmax(0, 2fr) minmax(0, 3fr);gap:24px;padding:20px 24px;overscroll-behavior:contain}
+#edit label{min-width:0;margin-top:11px;font-size:13px}
+#edit .personal>label:first-child{margin-top:0}
+#edit input,#edit select{padding:9px 10px;margin-top:5px;font-size:14px;min-width:0;width:100%;text-overflow:ellipsis}
+#edit input::placeholder{font-size:13px;color:#7a8a90}
+#edit .measurements{display:grid;grid-template-columns:.91fr 1fr 1fr;gap:10px}
+#edit h3{font-size:17px}
+#edit .sensorBlock{margin-top:19px;border-top:1px solid var(--line);padding-top:14px}
+.editorLine,.baseLine,.lowField{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.editorLine{color:var(--dim);font-size:13px}
+.editorLine h3{color:var(--white)}
+#edit .textBtn{padding:4px 0;font-size:13px;color:var(--lime);border:0}
+#edit .textBtn:hover{color:#deff9e;text-decoration:underline;background:none}
+#edit .textBtn:disabled{cursor:default;color:var(--dim);opacity:.65;text-decoration:none}
+#edit #detach{color:#ffc08b;margin-top:5px}
+#edit p,#bind p{font-size:13px;line-height:1.42}
+#edit .zoneCard{padding:15px;border-radius:13px;background:#111619;border:1px solid #30393d}
+#edit .zoneCard+.zoneCard{margin-top:13px}
+#edit .zoneCard .switch{background:#1d2327}
+#edit .switch button{padding:6px 12px;font-size:13px}
+#edit .switch .active{background:#38433a;color:var(--lime)}
+#edit .zonePreview{margin-top:12px}
+#edit .zonePreview .zoneLegend{gap:4px}
+#edit .zonePreview .zoneLegend small{padding-bottom:2px}
+#edit .zonePreview .zoneLegend span{background:#191f23;border-radius:4px}
+#edit .zonePreview .zoneLegend span:before{opacity:.9}
+#edit .zonePreview .zoneLegend b{margin-top:4px}
+#edit .zonePreview .zoneLegend small,#edit .zonePreview .zoneLegend em{font-size:12px}
+#edit .zoneCard p{margin-top:10px}
+#edit .baseLine select{max-width:70%;width:auto;margin:0}
+#edit .lowField{justify-content:start;color:var(--dim);font-weight:400;gap:12px}
+#edit .lowField input{width:70px;margin:0;padding-block:5px}
+#hrConfig,#powerConfig{margin-top:10px}
+.limits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#edit .limits label{margin-top:4px;display:block;font-weight:600}
+#edit .limits input,#edit .lowField input{appearance:textfield;text-align:center;padding-inline:1px}
+#edit input::-webkit-inner-spin-button{appearance:none}
+#edit .limits input{color:var(--white);font-weight:540;background:#1b2226}
+#edit input[aria-invalid=true],#edit select[aria-invalid=true]{border-color:var(--red)}
+#edit .editorFoot{border-top:1px solid var(--line);padding-block:13px}
+#edit .editorFoot .dialogEnd{margin-top:0}
+#edit .editorFoot .problem:not(:empty){margin:0 0 8px}
+#bind #replaceNote{margin-top:10px;color:var(--gold)}
+#bind #bindSource{margin-top:5px}
+#edit .zoneCard .invalid{color:var(--gold)}
+#edit .zoneCard .baseLine span{flex:1;min-width:0}
+.zoneTop .maxBadge{font-size:10px;font-weight:650;color:#c3d6e1;background:#29363f;padding:1px 3px;border-radius:3px;margin-left:3px}
+.zoneTop small.manualTag{font-size:11px}
+@media(max-width:930px){
+ .editBody{padding:16px;gap:14px}
+ #edit .zoneCard{padding:11px}
+ #edit .measurements{gap:6px}
+ #edit .measurements label{font-size:12px}
+ #edit .zonePreview .zoneLegend small,#edit .zonePreview .zoneLegend em{font-size:11px;letter-spacing:-.3px}
+}
+@media(max-width:805px){
+ #edit{width:min(96vw,580px)}
+ .editBody{grid-template-columns:minmax(0,1fr);padding:14px;gap:14px}
+ #edit .editHeader,#edit .editorFoot{padding:10px 14px}
+ #edit .editHeader h2{font-size:20px}
+ #edit #remove{padding-inline:0;font-size:13px}
+ #edit .dialogEnd button{padding:9px}
+ #edit .sensorBlock{margin-top:14px;padding-top:10px}
+ #edit .zoneCard h3{font-size:15px}
+ #edit .switch button{padding:6px 9px;font-size:12px}
+ #edit input,#edit select{font-size:16px}
+ #edit .baseLine select{font-size:14px}
+ #edit .editorFoot .dialogEnd{gap:3px}
+ #edit .editorFoot .flex{gap:6px}
+}
+@media(max-width:560px){
+ #edit .zoneLegend.ftpLegend{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #edit .editorLine{font-size:12px}
+ #edit .zoneCard{padding:10px}
+ #edit .limits{gap:4px}
+ #edit .zoneCard .baseLine{display:block}
+ #edit .baseLine select{width:100%;max-width:100%;margin-top:4px}
+ #edit .zonePreview .hrLegend small{font-size:10px}
+ #edit #remove{max-width:85px;white-space:normal;line-height:1.1}
+}
+@media(max-width:380px){
+ #edit .editHeader,#edit .editBody,#edit .editorFoot{padding-inline:10px}
+ #edit .switch button{padding-inline:6px}
+ #edit .zoneCard .editorLine{flex-wrap:wrap}
+ #edit .zonePreview .hrLegend small{font-size:9px}
+ #edit .zonePreview .zoneLegend{gap:2px}
+ #edit .editorFoot .flex button{font-size:13px;padding:8px 6px}
+}
+@media(max-width:750px){.zoneTop .maxBadge{font-size:9px;margin-left:2px;padding-inline:2px}.zoneTop small.manualTag{font-size:10px}}
+#traceHeading{flex:1;overflow-wrap:anywhere;min-width:0}
+#change{font-size:14px;padding:7px 11px;color:var(--lime)}
+.hrLimits{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,5.42fr);gap:8px;align-items:end}
+#edit .startField{margin-top:4px;color:var(--dim);font-weight:500}
+#edit .startField input{appearance:textfield;text-align:center;padding-inline:1px}
+@media(min-width:806px) and (max-height:865px){
+ #edit .editHeader,#edit .editorFoot{padding-block:9px}
+ #edit .editHeader .close{padding:5px}
+ #edit .editBody{padding-block:14px}
+ #edit .zoneCard{padding:11px 13px}
+ #edit .zoneCard+.zoneCard{margin-top:10px}
+ #edit .zoneCard p{margin-top:7px}
+ #edit .zoneCard .zonePreview{margin-top:8px}
+ #edit .zoneCard .limits input,#edit .zoneCard .startField input{padding-block:6px}
+ #edit .zoneCard .baseLine select{padding-block:6px}
+ #hrConfig,#powerConfig{margin-top:6px}
+ #edit .switch button{padding-block:4px}
+}
+@media(max-width:560px){
+ #edit .hrLimits{gap:5px}
+ #edit .hrLimits label{font-size:11px}
+ #edit .hrLimits input{font-size:14px}
+ #edit .startField{letter-spacing:-.4px}
+ #hrConfig .editorLine>span{width:60%}
+ #traceHeading{font-size:18px}
+ #trace .dialogHead{gap:5px}
+ #trace .close{padding:5px}
+ #change{font-size:12px;padding:7px}
+}
+@media(max-width:370px){#change{max-width:85px;white-space:normal}}
+@media(max-height:500px){
+ #edit .editHeader,#edit .editorFoot{padding:5px 12px}
+ #edit .editHeader h2{font-size:17px}
+ #edit .editHeader .close{padding:4px}
+ #edit #editIntro{display:none}
+}
+#toast{pointer-events:none}
 </style>
 </head>
 <body>
@@ -274,32 +405,78 @@ form .problem{color:var(--gold)}
 <div class="steps">
 <div><b>01</b><h3>Включи датчики</h3><p>Надень нагрудный ремень и покрути педали. Оставь BLOCKS управлять станком. На ноутбуке закрой Zwift и Garmin Express.</p></div>
 <div><b>02</b><h3>Сверь номера</h3><p>FE-C означает станок, PWR — измеритель мощности, HR — пульсометр. Один станок может появиться и как FE-C, и как PWR.</p></div>
-<div><b>03</b><h3>Собери профиль</h3><p>Нажми «Привязать» и укажи источники в одном профиле. Включай датчики по очереди или сверяй их номера с велокомпьютером.</p></div>
+<div><b>03</b><h3>Собери профиль</h3><p>Нажми «Привязать» и выбери спортсмена. Заранее создать профиль без датчиков можно кнопкой «+ Спортсмен».</p></div>
 </div>
 <details class="details" id="info"><summary>Диагностика USB и приёма</summary><div class="diag"><pre id="log"></pre><button class="line" id="copy">Копировать отчёт</button></div>
 <p class="hint">Отчёт не содержит имён и показаний спортсменов. Драйверы программа не меняет.</p></details>
 </section>
 <div id="closed" class="intro" hidden><h2>Табло закрыто. Можно закрыть вкладку.</h2></div>
 </main>
-<dialog id="edit"><form id="profile">
-<div class="dialogHead"><h2 id="formTitle"></h2><button type="button" class="icon close" aria-label="Закрыть"></button></div>
-<label>Имя спортсмена<input required id="name" maxlength="42" autocomplete="off" placeholder="Например, Александр"></label>
-<div class="subgrid">
-<label>FTP, Вт<input type="number" id="ftp" min="1" max="1000" placeholder="Необязательно"></label>
-<label>Порог ЧСС, уд/мин<input type="number" id="lt" min="40" max="240" placeholder="Необязательно"></label>
-</div>
-<div id="ftpPreview" class="zonePreview"></div>
-<div id="ltPreview" class="zonePreview"></div>
-<label>Мощность<select id="p"></select></label>
-<label>Каденс<select id="c"></select></label>
-<label>Пульс<select id="h"></select></label>
-<p id="formHint"></p><p class="problem" id="formError" role="alert"></p>
-<div class="dialogEnd"><button id="remove" type="button" class="danger">Удалить</button><div class="flex" style="margin-left:auto"><button type="button" id="refresh" class="line">Обновить</button><button type="submit" class="primary" id="save">Сохранить</button></div></div>
+<dialog id="bind" aria-labelledby="bindTitle">
+ <div class="dialogHead"><h2 id="bindTitle">Привязать датчик</h2><button class="icon close" aria-label="Закрыть"></button></div>
+ <p id="bindSource" class="hint"></p>
+ <label>Спортсмен<select id="owner"></select></label>
+ <label id="roleLabel">Показатель<select id="role"><option value="p">Мощность</option><option value="c">Каденс</option></select></label>
+ <p class="hint" id="replaceNote"></p>
+ <div class="dialogEnd"><button class="line" id="createForSensor">Новый спортсмен</button><button class="primary" id="chooseOwner">Открыть профиль</button></div>
+</dialog>
+<dialog id="edit" aria-labelledby="formTitle"><form id="profile" novalidate>
+ <div class="editHeader"><div class="dialogHead"><h2 id="formTitle"></h2><button type="button" class="icon close" aria-label="Закрыть"></button></div>
+ <p id="editIntro"></p></div>
+ <div class="editBody">
+  <section class="personal">
+   <label>Имя спортсмена<input required id="name" maxlength="42" autocomplete="off" placeholder="Например, Александр"></label>
+   <div class="measurements">
+    <label>FTP, Вт<input type="number" inputmode="numeric" id="ftp" min="1" max="1000" placeholder="—"></label>
+    <label>Порог ЧСС<input type="number" inputmode="numeric" id="lt" min="40" max="240" placeholder="уд/мин"></label>
+    <label>Макс. ЧСС<input type="number" inputmode="numeric" id="hrMax" min="40" max="254" placeholder="уд/мин"></label>
+   </div>
+   <div class="sensorBlock">
+    <div class="editorLine"><h3>Датчики ANT+</h3><button type="button" class="textBtn" id="refresh">Обновить</button></div>
+    <label>Мощность<select id="p"></select></label>
+    <label>Каденс<select id="c"></select></label>
+    <label>Пульс<select id="h"></select></label>
+    <p id="formHint"></p>
+    <button type="button" class="textBtn" id="detach">Отвязать все датчики</button>
+   </div>
+  </section>
+  <section class="settings">
+   <div class="zoneCard" id="powerCard">
+    <div class="editorLine"><h3>Зоны мощности</h3>
+     <div class="switch" role="group" aria-label="Режим зон мощности"><button type="button" id="powerAuto">Авто</button><button type="button" id="powerManual">Вручную</button></div>
+    </div>
+    <div id="powerConfig" hidden>
+     <div class="editorLine"><span>Верхние границы, Вт</span><button type="button" class="textBtn" id="powerCopy">Из FTP</button></div>
+     <div class="limits" id="powerInputs"></div>
+    </div>
+    <div id="ftpPreview" class="zonePreview"></div>
+    <p id="powerNote"></p>
+   </div>
+   <div class="zoneCard" id="hrCard">
+    <div class="editorLine"><h3>Зоны ЧСС</h3>
+     <div class="switch" role="group" aria-label="Режим зон ЧСС"><button type="button" id="hrAuto">Авто</button><button type="button" id="hrManual">Вручную</button></div>
+    </div>
+    <label class="baseLine"><span id="baseText">Рассчитывать</span><select id="hrBase"><option value="lt">От порога ЧСС</option><option value="max">От максимальной ЧСС</option></select></label>
+    <div id="hrConfig" hidden>
+     <div class="editorLine"><span>Начало Z1 и верхние границы, уд/мин</span><button type="button" class="textBtn" id="hrCopy">Из расчёта</button></div>
+     <div class="hrLimits">
+      <label class="startField">Старт<input aria-label="Начало Z1, уд/мин" type="number" inputmode="numeric" id="hrLow" min="1" max="254" placeholder="1"></label>
+      <div class="limits" id="hrInputs"></div>
+     </div>
+    </div>
+    <div id="ltPreview" class="zonePreview"></div>
+    <p id="hrNote"></p>
+   </div>
+  </section>
+ </div>
+ <div class="editorFoot"><p class="problem" id="formError" role="alert"></p>
+  <div class="dialogEnd"><button id="remove" type="button" class="danger">Удалить профиль</button><div class="flex" style="margin-left:auto"><button type="button" id="cancelEdit" class="line">Отмена</button><button type="submit" class="primary" id="save">Сохранить</button></div></div>
+ </div>
 </form></dialog>
-<dialog id="trace">
-<div class="dialogHead"><h2 id="traceHeading"></h2><button class="icon close" aria-label="Закрыть"></button></div>
+<dialog id="trace" aria-labelledby="traceHeading">
+<div class="dialogHead"><h2 id="traceHeading"></h2><button class="line" id="change">Изменить профиль</button><button class="icon close" aria-label="Закрыть"></button></div>
 <p class="hint" id="traceDesc"></p><div id="plot"></div>
-<div class="dialogEnd"><span class="hint">Последние 60 секунд</span><button class="line" id="change">Изменить профиль</button></div>
+<div class="dialogEnd"><span class="hint">Последние 60 секунд</span></div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -328,61 +505,76 @@ function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTime
 function show(id,on){$(id).hidden=!on}
 function pill(el,label,css){el.className='pill '+css; el.innerHTML='<i class="dot"></i>'+esc(label);el.title=label}
 function label(s){return s.kind+' #'+s.number}
-function selectedSource(r,field){return field==='c'?(r.c||r.p):r[field]}
-// Нижние границы Z2–Z5 округляем один раз, до сравнения с целым пульсом.
-// При пороге 165 это 129, 145, 155, 162. В процентах отображение округляется отдельно.
+function selectedSource(r,field){return field==='c'?(r.cadenceOff?'':r.c||r.p):r[field]}
+// В данных профиля хранятся только выбранные параметры и ручные границы.
+// Автоматические диапазоны при каждом изменении строятся из чисел профиля.
 const HR_COLORS=['#b0beca','#72c8ff','#66e3ad','#ffbb63','#ff798b'];
 const HR_NAMES=['Восстановление','Выносливость','Темпо','Порог','Высокая интенсивность'];
-function heartRanges(lt){
- if(!Number.isInteger(lt)||lt<40||lt>240)return null;
- const limits=[78,88,94,98,115].map(p=>Math.round(lt*p/100));
- return limits.map((x,i)=>{
-  const low=i?limits[i-1]:1,high=i===4?x:x-1;
-  return {low,high,label:i?low+'–'+high:'≤'+high};
- });
-}
-function heartState(h,lt){
- const ranges=heartRanges(lt);
- if(!Number.isFinite(h)||h<1||h>=255||!ranges)return null;
- const index=ranges.findIndex(r=>h<=r.high),above=index<0;
- const i=above?4:index;
- const band=ranges[i],ratio=Math.min(1,Math.max(0,(h-band.low)/Math.max(1,band.high-band.low)));
- return {i,above,code:above?'>Z5':'Z'+(i+1),color:HR_COLORS[i],pct:(h*100/lt).toFixed(1).replace('.',','),
-         name:above?'Выше шкалы':HR_NAMES[i],pos:8+84*ratio,range:above?'>'+band.high:band.label};
-}
-// В таблице мощности заданы верхние границы Z1–Z5. Сравниваем целые ватты,
-// не округлённый процент. Верхней границы для Z6 нет.
 const POWER_LIMITS=[55,75,90,105,120];
 const POWER_COLORS=[...HR_COLORS,'#c497ff'];
 const POWER_NAMES=[...HR_NAMES,'Анаэробная'];
-function powerRanges(ftp){
- if(!Number.isInteger(ftp)||ftp<1||ftp>1000)return null;
- const bounds=POWER_LIMITS.map(n=>Math.round(ftp*n/100));
- return [...bounds,Infinity].map((high,i)=>{
-  const low=i?bounds[i-1]+1:0;
-  const label=!i?'≤'+high:high===Infinity?'≥'+low:low>high?'—':low===high?String(low):low+'–'+high;
-  const pct=!i?'≤'+POWER_LIMITS[0]:high===Infinity?'>'+POWER_LIMITS[POWER_LIMITS.length-1]:(POWER_LIMITS[i-1]+1)+'–'+POWER_LIMITS[i];
-  return {low,high,label,pct:pct+'%'};
+const POWER={colors:POWER_COLORS,names:POWER_NAMES,unit:'Вт',source:'FTP',suffix:'% FTP',
+  noSignal:'Нет данных о мощности',missing:'Нет FTP',hint:'Укажи FTP или задай зоны мощности вручную.'};
+const PULSE={colors:HR_COLORS,names:HR_NAMES,unit:'уд/мин',source:'ЧСС',suffix:'% от порога',
+  noSignal:'Нет данных о пульсе',missing:'Нет порога',hint:'Укажи порог ЧСС или задай зоны вручную.'};
+const MAX_PULSE={...PULSE,suffix:'% от максимума',missing:'Нет макс.',hint:'Укажи максимальную ЧСС или задай зоны вручную.'};
+const pulseScale=r=>r.hrBase==='max'?MAX_PULSE:PULSE;
+const pctText=(value,base)=>base?(value*100/base).toFixed(1).replace('.',','):null;
+function rangesFrom(start,tops){
+ return tops.map((end,i)=>{
+  const high=end??Infinity,low=i?tops[i-1]+1:start;
+  const label=low>high?'—':low===high?String(low):high===Infinity?'≥'+low:
+   (!i&&start<=1?'≤'+high:low+'–'+high);
+  return {low,high,label};
  });
 }
-function powerState(w,ftp){
- const ranges=powerRanges(ftp);
- if(!Number.isFinite(w)||w<0||!ranges)return null;
- const i=ranges.findIndex(band=>w<=band.high);
- const {low,high,label}=ranges[i],offset=Math.max(0,w-low);
- // В открытой Z6 метка сдвигается вправо без условного максимума мощности.
- const ratio=high===Infinity?offset/(offset+ftp*.30):high===low ? 0.5 : offset/(high-low);
- return {i,code:'Z'+(i+1),color:POWER_COLORS[i],pct:(w*100/ftp).toFixed(1).replace('.',','),
+function heartRanges(lt,r={}){
+ if(r.hrManual)return r.hrBounds?rangesFrom(r.hrBounds[0],r.hrBounds.slice(1)):null;
+ if(r.hrBase==='max'){
+  const maximum=r.hrMax;
+  if(!Number.isInteger(maximum)||maximum<40||maximum>254)return null;
+  const [first,...next]=[50,60,70,80,90].map(p=>Math.round(maximum*p/100));
+  return rangesFrom(first,[...next.map(x=>x-1),maximum]);
+ }
+ if(!Number.isInteger(lt)||lt<40||lt>240)return null;
+ const next=[78,88,94,98].map(p=>Math.round(lt*p/100)-1);
+ return rangesFrom(1,[...next,r.hrMax||Math.round(lt*115/100)]);
+}
+function heartState(h,lt,r={}){
+ const bands=heartRanges(lt,r);
+ if(!Number.isFinite(h)||h<1||h>=255||!bands)return null;
+ const below=h<bands[0].low,above=h>bands[4].high;
+ const i=above?4:bands.findIndex(b=>h<=b.high),band=bands[i];
+ const base=r.hrBase==='max'?r.hrMax:lt,delta=Math.max(0,h-band.low);
+ const ratio=below?0:above?1:band.high===Infinity?delta/(delta+10):
+  band.high===band.low?0.5:delta/(band.high-band.low);
+ return {i,above,below,code:below?'<Z1':above?'>Z5':'Z'+(i+1),color:HR_COLORS[i],pct:pctText(h,base),
+   name:below?'Ниже шкалы':above?'Выше шкалы':HR_NAMES[i],pos:8+84*ratio,manual:!!r.hrManual,
+   range:below?'<'+band.low:above?'>'+band.high:band.label};
+}
+function powerRanges(ftp,r={}){
+ if(r.powerManual)return r.powerBounds?rangesFrom(0,[...r.powerBounds,Infinity]):null;
+ if(!Number.isInteger(ftp)||ftp<1||ftp>1000)return null;
+ const bands=rangesFrom(0,[...POWER_LIMITS.map(v=>Math.round(ftp*v/100)),Infinity]);
+ return bands.map((b,i)=>({...b,pct:(!i?'≤55':i===5?'>120':(POWER_LIMITS[i-1]+1)+'–'+POWER_LIMITS[i])+'%'}));
+}
+function powerState(w,ftp,r={}){
+ const bands=powerRanges(ftp,r);
+ if(!Number.isFinite(w)||w<0||!bands)return null;
+ const i=bands.findIndex(b=>w<=b.high);
+ const {low,high,label}=bands[i],offset=Math.max(0,w-low);
+ const ratio=high===Infinity?offset/(offset+(ftp||low||1)*.30):high===low?0.5:offset/(high-low);
+ return {i,code:'Z'+(i+1),color:POWER_COLORS[i],pct:pctText(w,ftp),manual:!!r.powerManual,
          name:POWER_NAMES[i],pos:8+84*ratio,range:label};
 }
-const POWER={colors:POWER_COLORS,names:POWER_NAMES,unit:'Вт',source:'FTP',suffix:'% FTP',
-  noSignal:'Нет данных о мощности',missing:'Нет FTP',hint:'Для зон Z1–Z6 укажи FTP в профиле.'};
-const PULSE={colors:HR_COLORS,names:HR_NAMES,unit:'уд/мин',source:'ЧСС',suffix:'% от порога',
-  noSignal:'Нет данных о пульсе',missing:'Нет порога',hint:'Для зон Z1–Z5 укажи порог ЧСС в профиле.'};
+function readingNote(scale,z){
+ return (z.pct===null?'':' · '+z.pct+scale.suffix)+(z.manual?' · Границы заданы вручную':'');
+}
 function drawGauge(el,scale,z,reading){
- const info=z?z.code+' · '+z.name+' · '+z.range+' '+scale.unit+' · '+z.pct+scale.suffix:
+ const info=z?z.code+' · '+z.name+' · '+z.range+' '+scale.unit+readingNote(scale,z):
     reading==null?scale.noSignal:scale.hint;
- const text=z?'<strong style="color:'+z.color+'">'+esc(z.code)+'</strong><small>'+z.pct+'%</small>':
+ const pct=z&&z.pct!==null?'<small>'+z.pct+'%'+(scale===MAX_PULSE?'<span class="maxBadge">М</span>':'')+'</small>':'<small class="manualTag">вручную</small>';
+ const text=z?'<strong style="color:'+z.color+'">'+esc(z.code)+'</strong>'+pct:
     reading==null?'<strong class="empty">—</strong>':'<span class="zoneEmpty">'+scale.missing+'</span>';
  el.classList.toggle('unknown',!z);
  el.setAttribute('aria-label',info);el.title=info;
@@ -397,27 +589,117 @@ function zoneLegend(scale,ranges,z=null){
  if(!ranges)return '';
  const power=scale===POWER;
  return '<div class="zoneLegend '+(power?'ftpLegend':'hrLegend')+'" aria-label="Границы зон '+scale.source+', '+scale.unit+'">'+ranges.map((b,i)=>
-  '<span style="--band:'+scale.colors[i]+'"'+(z&&!z.above&&z.i===i?' class="isHere" aria-current="true"':'')+
-  ' title="'+scale.names[i]+'"><b>Z'+(i+1)+'</b>'+(power?'<em>'+esc(b.pct)+'</em>':'')+
-  '<small>'+b.label+(power&&b.label!=='—'?' Вт':'')+'</small></span>').join('')+'</div>';
+  '<span style="--band:'+scale.colors[i]+'"'+(z&&!z.above&&!z.below&&z.i===i?' class="isHere" aria-current="true"':'')+
+  ' title="'+scale.names[i]+'"><b>Z'+(i+1)+'</b>'+(b.pct?'<em>'+esc(b.pct)+'</em>':'')+
+  '<small>'+esc(b.label)+(power&&b.label!=='—'?' Вт':'')+'</small></span>').join('')+'</div>';
 }
 function zoneDetail(scale,ranges,z){
  if(!ranges)return '<div class="zoneInfo '+(scale===POWER?'noFTP':'noLT')+'">'+scale.hint+'</div>';
- const label=z?'<strong style="color:'+z.color+'">'+esc(z.code)+' · '+z.name+'</strong> · '+z.pct+scale.suffix:scale.noSignal;
+ const label=z?'<strong style="color:'+z.color+'">'+esc(z.code)+' · '+z.name+'</strong>'+readingNote(scale,z):scale.noSignal;
  return '<div class="zoneInfo">'+label+'</div>'+zoneLegend(scale,ranges,z);
 }
-function previewZones(){
- const hr=heartRanges($('lt').valueAsNumber),power=powerRanges($('ftp').valueAsNumber);
- $('ftpPreview').innerHTML=power?'<p>Зоны мощности, % FTP и Вт</p>'+zoneLegend(POWER,power):'';
- $('ltPreview').innerHTML=hr?'<p>Зоны ЧСС, уд/мин</p>'+zoneLegend(PULSE,hr):'';
+const modes={power:false,hr:false};
+const inputNumber=id=>$(id).value===''?null:$(id).valueAsNumber;
+const typeName=kind=>kind==='power'?'мощности':'ЧСС';
+const limitNodes=kind=>[...$(kind+'Inputs').querySelectorAll('input')];
+const readBases=()=>({ftp:inputNumber('ftp'),lt:inputNumber('lt'),hrMax:inputNumber('hrMax'),hrBase:$('hrBase').value});
+function autoBands(kind){
+ const b=readBases();
+ if(b.lt&&b.hrMax&&b.lt>=b.hrMax&&kind==='hr')return null;
+ return kind==='power'?powerRanges(b.ftp):heartRanges(b.lt,b);
 }
-for(const key of ['ftp','lt'])$(key).addEventListener('input',previewZones);
+function writeLimits(kind,values){
+ if(kind==='hr')$('hrLow').value=values?.[0]??1;
+ limitNodes(kind).forEach((el,i)=>el.value=values?.[i+(kind==='hr'?1:0)]??'');
+}
+function readLimits(kind){
+ const values=limitNodes(kind).map(el=>el.value===''?null:el.valueAsNumber);
+ return kind==='power'?values:[inputNumber('hrLow')??1,...values];
+}
+function limitError(kind){
+ const pulse=kind==='hr',nodes=limitNodes(kind),max=pulse?254:65534;
+ if(pulse&&!$('hrLow').validity.valid)return ['hrLow','Проверь начало Z1. Допустимо от 1 до 254 уд/мин.'];
+ let previous=pulse?(inputNumber('hrLow')??1)-1:-1;
+ for(const [i,el] of nodes.entries()){
+  if(pulse&&i===4&&el.value===''&&!el.validity.badInput)continue;
+  const n=el.valueAsNumber;
+  if(!el.validity.valid||!Number.isInteger(n)||n>max||n<(pulse?1:0))
+   return [el.id,'Укажи целую верхнюю границу Z'+(i+1)+' для '+typeName(kind)+'.'];
+  if(n<=previous)return [el.id,'Для Z'+(i+1)+' укажи не меньше '+(previous+1)+(pulse?' уд/мин.':' Вт.')];
+  previous=n;
+ }
+ return null;
+}
+function copyLimits(kind){
+ const bands=autoBands(kind);
+ if(!bands)return;
+ const tops=bands.slice(0,5).map(b=>b.high);
+ if(kind==='hr')tops.unshift(bands[0].low);
+ writeLimits(kind,tops);
+}
+function setManual(kind,manual,seed=true){
+ modes[kind]=manual;
+ show(kind+'Config',manual);
+ for(const part of ['Manual','Auto']){
+  const on=manual===(part==='Manual'),button=$(kind+part);
+  button.classList.toggle('active',on);button.setAttribute('aria-pressed',String(on));
+ }
+ if(seed&&manual&&limitNodes(kind).every(el=>!el.value))copyLimits(kind);
+}
+function clearErrors(){
+ $('formError').textContent='';
+ for(const el of $('profile').querySelectorAll('[aria-invalid]'))el.removeAttribute('aria-invalid');
+}
+function formError(id,msg){
+ const el=$(id);
+ $('formError').textContent=msg;el.setAttribute('aria-invalid','true');el.focus();
+ el.scrollIntoView({block:'nearest'});return false;
+}
+function previewZones(){
+ const b=readBases(),max=b.hrBase==='max';
+ $('baseText').textContent=modes.hr?'Показывать %':'Рассчитывать';
+ for(const kind of ['power','hr']){
+  const pulse=kind==='hr',manual=modes[kind],auto=autoBands(kind);
+  $(kind+'Copy').disabled=!auto;
+  const issue=manual?limitError(kind):null;
+  const bounds=manual&&!issue?readLimits(kind):null;
+  const bands=!manual?auto:!bounds?null:pulse?rangesFrom(bounds[0],bounds.slice(1)):rangesFrom(0,[...bounds,Infinity]);
+  $(pulse?'ltPreview':'ftpPreview').innerHTML=bands?zoneLegend(pulse?pulseScale(b):POWER,bands):'';
+  const note=$(kind+'Note');
+  note.classList.toggle('invalid',!!issue);
+  if(issue)note.textContent=issue[1];
+  else if(manual)note.textContent=pulse?'Основа меняет только процент. Оставь Z5 пустой, чтобы не ограничивать её сверху.':'Z6 начинается с '+(bounds[4]+1)+' Вт. Границы фиксированы при изменении FTP.';
+  else if(!auto)note.textContent=!pulse?'Введи FTP или перейди на ручные границы.':b.lt&&b.hrMax&&b.lt>=b.hrMax?'Максимальная ЧСС должна быть выше порога ЧСС.':(max?'Введи максимальную ЧСС':'Введи порог ЧСС')+' или задай зоны вручную.';
+  else note.textContent=!pulse?'Границы пересчитываются при изменении FTP.':max?'Зоны Z1–Z5 начинаются с 50, 60, 70, 80 и 90% от максимума.':'Z2–Z5 начинаются с 78, 88, 94 и 98% от порога. Верх Z5 — '+(b.hrMax?'максимальная ЧСС.':'115% от порога.');
+ }
+}
+for(const kind of ['power','hr']){
+ const pulse=kind==='hr',colors=pulse?HR_COLORS:POWER_COLORS;
+ $(kind+'Inputs').innerHTML=Array.from({length:5},(_,i)=>
+  '<label style="color:'+colors[i]+'">Z'+(i+1)+'<input id="'+kind+'Top'+(i+1)+'" aria-label="Верхняя граница Z'+(i+1)+' для '+typeName(kind)+'" type="number" inputmode="numeric" min="'+(pulse?1:0)+'" max="'+(pulse?254:65534)+'" placeholder="'+(pulse&&i===4?'∞':'—')+'"></label>').join('');
+ for(const mode of ['Auto','Manual'])$(kind+mode).onclick=()=>{
+  clearErrors();setManual(kind,mode==='Manual');previewZones();
+ };
+ $(kind+'Copy').onclick=()=>{clearErrors();copyLimits(kind);previewZones()};
+}
+$('profile').addEventListener('input',e=>{
+ clearErrors();
+ if(e.target.id==='lt'||e.target.id==='hrMax'){
+  if($('hrMax').value&&!$('lt').value)$('hrBase').value='max';
+  if($('lt').value&&!$('hrMax').value)$('hrBase').value='lt';
+ }
+ if(e.target.type==='number'||e.target.id==='hrBase')previewZones();
+});
+$('hrBase').onchange=previewZones;
+$('cancelEdit').onclick=()=>$('edit').close();
 const defaultState=()=>({mode:'idle',seconds:0,message:'Приём не запущен',riders:[],sensors:[],revision:0,details:[],bad:0,missing:0});
 let state=defaultState(),demo=!connected,view=demo?'team':'sensors',chooseView=true,avg=true,busy=false,down=false,ended=false;
 let historyMap=new Map(),lastStamp=null,editID=null,traceID=null,editRevision=0,lastBoard='',lastList='',requestNo=0,lastResponse=0,lastSeen=Date.now();
 const sampleNames=['Александр','Софья','Сергей','Станислав','Ирина','Максим','Андрей','Денис'];
 const sampleFTP=[265,200,291,255,215,268,250,230];
-const sample=sampleNames.map((name,i)=>({id:'sample'+i,name,ftp:sampleFTP[i],lt:165+(i%3)*3,p:(i?'17:':'11:')+(44120+i),h:'120:'+(82310+i),c:''}));
+const sample=sampleNames.map((name,i)=>({id:'sample'+i,name,ftp:sampleFTP[i],lt:165+(i%3)*3,hrMax:190+(i%3)*2,hrBase:i===1?'max':'lt',p:(i?'17:':'11:')+(44120+i),h:'120:'+(82310+i),c:''}));
+const demoSources=sample.map(r=>({...r}));
+let demoRiders=sample,demoRevision=0;
 const startDemo=Date.now();
 function demoPoints(i,t){
  const angle=i*12+t*.14, target=[.924,.8,.71,1.09,1.09,.98,.49,.89][i]+(i===3 ? .21*(1+Math.tanh(3*Math.sin((t-72)*.12)))/2:0);
@@ -428,13 +710,15 @@ function demoPoints(i,t){
 }
 function sampleState(t){
  let sensors=[];
- sample.forEach((r,i)=>{
+ demoSources.forEach((r,i)=>{
   const {w,c,h}=demoPoints(i,t);
   const mean=Math.round((w+demoPoints(i,t-1).w+demoPoints(i,t-2).w)/3);
   sensors.push({key:r.p,kind:i?'FE-C':'PWR',number:44120+i,w,c,avg:mean,packets:4*(t+1),age:.1,alive:true});
   if(h!=null)sensors.push({key:r.h,kind:'HR',number:82310+i,h,packets:4*t,age:.2,alive:true});
  });
- return {...defaultState(),seconds:t,mode:'demo',riders:sample,sensors};
+ sensors.push({key:'120:90101',kind:'HR',number:90101,h:148+Math.round(4*Math.sin(t*.23)),packets:4*t,age:.1,alive:true});
+ sensors.push({key:'17:90102',kind:'FE-C',number:90102,w:200+Math.round(10*Math.sin(t*.21)),avg:200+Math.round(10*Math.sin((t-1)*.21)),c:92,packets:4*t,age:.1,alive:true});
+ return {...defaultState(),seconds:t,mode:'demo',riders:demoRiders,revision:demoRevision,sensors};
 }
 function metrics(r,st=state){
  const find=id=>st.sensors.find(d=>d.key===id);
@@ -501,41 +785,41 @@ function renderTeam(){
  const arr=state.riders,reading=arr.map(r=>metrics(r)),active=reading.filter(m=>m.w!=null||m.h!=null||m.c!=null).length;
  const all=reading.filter(m=>m.w!=null&&m.h!=null&&m.c!=null).length;
  $('summary').innerHTML='<span class="dot '+(active?'live':'dim')+'"></span> На связи <b>'+active+' из '+arr.length+'</b><span class="slash">/</span> Все 3 показателя <b>'+all+' из '+arr.length+'</b><span class="slash">/</span><b>'+clock(state.seconds)+'</b>';
- show('addRider',!demo);
+ show('addRider',true);
  const teamNote=state.problem?note(state.problem,'',true):!demo&&state.mode!=='live'&&arr.length?note(state.message,buttonAction('sensor'),state.mode==='error'):'';
  if($('teamNote').dataset.view!==teamNote){$('teamNote').dataset.view=teamNote;$('teamNote').innerHTML=teamNote;}
  const key=arr.map(r=>r.id+'-'+r.name).join('|')+'-'+state.mode;
  if(key!==lastBoard){
   lastBoard=key;
   $('board').innerHTML=arr.length?
-  '<div class="row thead"><span>Спортсмен</span><span class="cell wattHead">'+icon('power',16,'#c4f864')+'Мощность, Вт</span><span class="ftpHead" title="Зона мощности и процент от личного FTP"><span>Зона, </span>% FTP</span><span class="cell">'+icon('heart',16,'#ff8796')+'Пульс</span><span title="Зона и процент от индивидуального порога ЧСС">Зона ЧСС</span><span class="cell">'+icon('crank',16,'#73caff')+'Каденс</span><span class="trend">Мощность · 60 с</span><span></span></div>'+
+  '<div class="row thead"><span>Спортсмен</span><span class="cell wattHead">'+icon('power',16,'#c4f864')+'Мощность, Вт</span><span class="ftpHead" title="Зона мощности и процент от личного FTP"><span>Зона, </span>% FTP</span><span class="cell">'+icon('heart',16,'#ff8796')+'Пульс</span><span title="Зона и процент от выбранной основы ЧСС">Зона ЧСС</span><span class="cell">'+icon('crank',16,'#73caff')+'Каденс</span><span class="trend">Мощность · 60 с</span><span></span></div>'+
    arr.map((r,i)=>'<button class="row athlete" data-athlete="'+esc(r.id)+'"><span class="name"><span class="num">'+String(i+1).padStart(2,'0')+'</span><span class="who"><strong>'+esc(r.name)+'</strong><small></small></span></span><span class="read watt"></span><span class="zoneGauge powerZone"></span><span class="read hval"></span><span class="zoneGauge hrZone"></span><span class="read cval"></span><span class="trend"></span><span class="last">'+icon('right')+'</span></button>').join(''):
-   blank('Добавь первого спортсмена','На вкладке «Датчики ANT+» включи приём. В профиле укажи источники мощности, каденса и пульса.',state.mode==='live'?buttonAction('add'):buttonAction('sensor'));
+   blank('Добавь первого спортсмена','Сначала можно заполнить только имя. Показатели и датчики можно добавить позже.',buttonAction('add'));
  }
  document.querySelectorAll('.athlete').forEach((row,i)=>{
-  const {w,h,c}=reading[i],r=arr[i],wZone=powerState(w,r.ftp),color=wZone?.color||'#758086';
+  const {w,h,c}=reading[i],r=arr[i],wZone=powerState(w,r.ftp,r),color=wZone?.color||'#758086';
   const missing=[w==null?'мощности':'',h==null?'ЧСС':'',c==null?'каденса':''].filter(Boolean);
   const s=row.querySelector('.who small');
-  s.textContent=missing.length===3?'Нет данных':missing.length?'Нет '+missing.join(' и '):'';
+  s.textContent=!r.p&&!r.h&&!r.c?'Без датчиков':missing.length===3?'Нет данных':missing.length?'Нет '+missing.join(' и '):'';
   s.hidden=!missing.length;
   const put=(klass,v,unit,tint='')=>{
    const el=row.querySelector(klass);
    el.innerHTML=num(v)+' <span class="unit">'+unit+'</span>';el.style.color=tint;el.classList.toggle('empty',v==null);
   };
-  put('.watt',w,'Вт');put('.hval',h,'уд/мин',h!=null&&r.lt&&h>=r.lt?'var(--red)':'');put('.cval',c,'об/мин');
+  put('.watt',w,'Вт');put('.hval',h,'уд/мин',h!=null&&(r.hrBase==='max'?r.hrMax&&h>=r.hrMax:r.lt&&h>=r.lt)?'var(--red)':'');put('.cval',c,'об/мин');
   drawGauge(row.querySelector('.powerZone'),POWER,wZone,w);
-  drawGauge(row.querySelector('.hrZone'),PULSE,heartState(h,r.lt),h);
+  drawGauge(row.querySelector('.hrZone'),pulseScale(r),heartState(h,r.lt,r),h);
   row.querySelector('.trend').innerHTML=spark(r.id,'w',color);
  });
- $('footLeft').textContent=demo?'Демонстрационные данные · приёмник не используется':'Нажми на строку, чтобы открыть графики и профиль.';
- $('footRight').textContent='Мощность · % FTP　 Пульс · % от порога ЧСС';
+ $('footLeft').textContent=demo?'Демо · изменения до перезагрузки':'Нажми на строку, чтобы открыть графики и профиль.';
+ $('footRight').textContent=arr.some(r=>r.hrBase==='max')?'Пульс · М — от максимума, без М — от порога':'Мощность · % FTP　 Пульс · % от порога ЧСС';
 }
 function renderSensors(){
  const live=state.mode==='live',starting=state.mode==='starting',pending=starting||state.mode==='stopping';
  const found=state.sensors.filter(s=>s.alive).length;
  $('deviceText').textContent=demo?'Вымышленные номера для знакомства с интерфейсом':live?'Активных источников · '+found+'   /   '+clock(state.seconds):'Прямой приём с датчиков на этом компьютере';
  const button=$('scan');
- show('scan',!demo);show('newRider',!demo);
+ show('scan',!demo);show('newRider',true);
  button.disabled=busy||pending;
  button.className=live?'line':'primary';
  button.innerHTML=icon(live?'stop':'radio',18)+(live?'Остановить':pending?'Подключение…':state.mode==='error'?'Повторить':'Начать приём');
@@ -552,7 +836,7 @@ function renderSensors(){
   $('sensors').innerHTML=items.length?
    '<div class="sensorRow thead"><span>Профиль и номер</span><span>Показания</span><span class="pkt">Пакеты</span><span>Сигнал</span><span></span></div>'+
     items.map(s=>'<div class="sensorRow item"><div class="sensorID">'+esc(label(s))+'<small>'+esc({'PWR':'Измеритель мощности','FE-C':'Велостанок','HR':'Пульсометр','S+C':'Скорость и каденс','CAD':'Каденс'}[s.kind])+'</small></div><div class="reading"></div><span class="pkt dim"></span><span class="signal"></span><button></button></div>').join(''):
-   live?blank('Жду сигнал датчиков','Поднеси работающий датчик на 1–2 метра к приёмнику. Для Rally 210 проверь, разрешены ли открытые подключения. Для других датчиков проверь поддержку ANT+.'):
+   live?blank('Жду сигнал датчиков','Поднеси работающий датчик на 1–2 метра к приёмнику. Для Rally 210 проверь, разрешены ли открытые подключения. Заранее можно создать профили кнопкой «+ Спортсмен».'):
    pending?blank('Настраиваю приёмник','Подожди несколько секунд.'):
    blank('Начни с одного велосипеда','Вставь USB-приёмник и нажми «Начать приём». Во время теста можно одновременно использовать BLOCKS на телефоне и вести запись на Garmin Edge.', '<button class="line" data-action="demo">Посмотреть демо на 8 человек</button>');
  }
@@ -563,9 +847,9 @@ function renderSensors(){
   const signal=el.querySelector('.signal');signal.className='signal hint '+(s.alive?'live':'');
   signal.textContent=s.alive?'В сети':Math.floor(s.age)+' с назад';
   const b=el.querySelector('button');b.textContent=owner?owner.name:'Привязать';b.className=owner?'assigned':'assign';
-  b.onclick=()=>owner?openEdit(owner.id):openEdit(null,s);
+  b.onclick=()=>owner?openEdit(owner.id):bindSensor(s);
  });
- $('log').textContent=['bikenergy Live '+(state.version||'0.3.0'),demo?'Демонстрация':state.message,...state.details,'Активных источников · '+found,'Кадров с ошибкой · '+state.bad,'Без номера ANT+ · '+state.missing].join('\n');
+ $('log').textContent=['bikenergy Live '+(state.version||'0.4.0'),demo?'Демонстрация':state.message,...state.details,'Активных источников · '+found,'Кадров с ошибкой · '+state.bad,'Без номера ANT+ · '+state.missing].join('\n');
  show('info',!demo);
 }
 function render(){
@@ -588,7 +872,7 @@ async function api(path,obj){
  lastResponse=request;lastSeen=Date.now();down=false;
  if(data.mode!=='live'||state.mode!=='live')historyMap.clear();
  state=data;
- if(chooseView){chooseView=false;if(state.riders.length&&state.mode==='live')selectView('team')}
+ if(chooseView){chooseView=false;if(state.riders.length)selectView('team')}
  if(state.mode==='live')remember(state);else lastStamp=null;
  render();
 }
@@ -616,20 +900,63 @@ function toggleDemo(){
  resetHistory();
  if(demo)selectView('team');else{selectView('sensors');api('state').catch(()=>toast('Открой Start.bat повторно.'))}
 }
-function openEdit(id=null,sensor=null){
- if(demo){toast('В деморежиме профили доступны только для просмотра.');return}
+let pendingSensor=null;
+const fieldFor=s=>s.kind==='HR'?'h':['CAD','S+C'].includes(s.kind)?'c':'p';
+function bindSensor(sensor){
+ if(!state.riders.length){openEdit(null,sensor);return}
+ pendingSensor=sensor;
+ $('bindSource').textContent=label(sensor);
+ const owner=$('owner');
+ owner.replaceChildren(...state.riders.map(r=>new Option(r.name,r.id)));
+ const field=fieldFor(sensor);
+ show('roleLabel',field==='p');
+ $('role').value=field==='p'?'p':'c';
+ const update=()=>{
+  const rider=state.riders.find(x=>x.id===owner.value);
+  const key=field==='p'?$('role').value:field;
+  const old=rider&&selectedSource(rider,key);
+  $('replaceNote').textContent=old?'В профиле уже есть источник № '+old.split(':')[1]+'. Замена произойдёт после сохранения.':'Привязка вступит в силу после сохранения профиля.';
+ };
+ owner.onchange=update;$('role').onchange=update;update();
+ $('createForSensor').disabled=state.riders.length>=16;
+ $('bind').showModal();
+}
+function useSelectedSensor(id){
+ const s=pendingSensor;
+ const field=fieldFor(s)==='p'?$('role').value:fieldFor(s);
+ $('bind').close();openEdit(id,s,field);
+}
+$('createForSensor').onclick=()=>useSelectedSensor(null);
+$('chooseOwner').onclick=()=>useSelectedSensor($('owner').value);
+function openEdit(id=null,sensor=null,field=null){
  if(!id&&state.riders.length>=16){toast('Доступно до 16 профилей.');return}
- editID=id;editRevision=state.revision;
  const r=state.riders.find(r=>r.id===id)||{};
+ if(id&&!r.id){toast('Профиль уже удалён.');return}
+ editID=id;editRevision=state.revision;
  $('formTitle').textContent=id?'Изменить профиль':'Добавить спортсмена';
- for(const k of ['name','ftp','lt'])$(k).value=r[k]??'';
- let fields={p:r.p||'',c:r.c||'',h:r.h||''};
- if(sensor)fields[sensor.kind==='HR'?'h':['CAD','S+C'].includes(sensor.kind)?'c':'p']=sensor.key;
- previewZones();loadOptions(fields);show('remove',!!id);$('formError').textContent='';$('edit').showModal();
+ $('editIntro').textContent=(demo?'Демо · изменения действуют до перезагрузки. ':'')+(id?'Датчики и границы можно менять независимо.':'Для сохранения достаточно имени.');
+ for(const k of ['name','ftp','lt','hrMax'])$(k).value=r[k]??'';
+ $('hrBase').value=r.hrBase||'lt';
+ for(const kind of ['power','hr']){
+  writeLimits(kind,r[kind+'Bounds']);setManual(kind,!!r[kind+'Manual'],false);
+ }
+ const fields={p:r.p||'',c:r.cadenceOff?'off':r.c||'',h:r.h||''};
+ if(sensor)fields[field||fieldFor(sensor)]=sensor.key;
+ clearErrors();previewZones();loadOptions(fields);show('remove',!!id);
+ $('edit').showModal();document.querySelector('.editBody').scrollTop=0;
+ if(sensor){$(field||fieldFor(sensor)).focus();}else if(!id){$('name').focus()}
+}
+function sensorNote(){
+ const any=$('p').value||$('h').value||($('c').value&&$('c').value!=='off');
+ show('detach',!!any);
+ $('formHint').textContent=any?'«Не выбран» снимает привязку. Сохрани профиль, чтобы применить изменения.':
+ state.sensors.length?'Можно оставить все датчики пустыми. Для раздельных источников выбери каденс отдельно.':
+ 'Профиль можно сохранить без датчиков. Позже включи приём на вкладке «Датчики ANT+».';
 }
 function loadOptions(values){
  for(const field of ['p','c','h']){
   const el=$(field);el.replaceChildren(new Option(field==='c'?'Как у мощности':'Не выбран',''));
+  if(field==='c')el.add(new Option('Не использовать','off'));
   for(const d of state.sensors){
    const ok=field==='h'?d.kind==='HR':field==='p'?['FE-C','PWR'].includes(d.kind):d.kind!=='HR';
    if(!ok)continue;
@@ -643,23 +970,57 @@ function loadOptions(values){
    const [type,no]=value.split(':');const kind={'11':'PWR','17':'FE-C','120':'HR','121':'S+C','122':'CAD'}[type];el.add(new Option(kind+' #'+no+' · нет сигнала',value));
   }
   el.value=value||'';
+  el.onchange=sensorNote;
  }
- $('formHint').textContent='Для педалей выбери PWR. Если каденс приходит со станка, укажи его FE-C отдельно. Зоны рассчитываются по личным FTP и порогу ЧСС.';
+ sensorNote();
 }
-$('refresh').onclick=()=>loadOptions({p:$('p').value,c:$('c').value,h:$('h').value});
+$('detach').onclick=()=>{for(const key of ['p','c','h'])$(key).value='';sensorNote()};
+$('refresh').onclick=()=>{loadOptions({p:$('p').value,c:$('c').value,h:$('h').value});$('formHint').textContent='Список обновлён. Выбранные источники сохранены в форме.'};
+async function commitRiders(riders){
+ if(demo){
+  demoRiders=riders;demoRevision++;
+  state={...state,riders:demoRiders,revision:demoRevision};render();return true;
+ }
+ return await operation('riders',{riders,revision:editRevision});
+}
 $('profile').onsubmit=async e=>{
- e.preventDefault();if(busy)return;
- const id=editID||'a'+Date.now().toString(36);
- const row={id,name:$('name').value.trim(),ftp:Number($('ftp').value)||null,lt:Number($('lt').value)||null,p:$('p').value,h:$('h').value,c:$('c').value};
- if(!row.p&&!row.h&&!row.c){$('formError').textContent='Выбери хотя бы один источник данных. Если датчик проснулся только что, нажми «Обновить».';return}
+ e.preventDefault();if(busy)return;clearErrors();
+ const id=editID||'a'+Date.now().toString(36),name=$('name').value.trim();
+ if(!name||name.length>42)return formError('name','Укажи имя спортсмена.');
+ for(const key of ['ftp','lt','hrMax']){
+  const el=$(key);
+  if(!el.validity.valid)return formError(key,'Укажи целое число от '+el.min+' до '+el.max+' или оставь поле пустым.');
+ }
+ const b=readBases();
+ if(b.lt&&b.hrMax&&b.lt>=b.hrMax)return formError('hrMax','Максимальная ЧСС должна быть выше порога ЧСС.');
+ if((b.lt||b.hrMax)&&!(b.hrBase==='max'?b.hrMax:b.lt))
+   return formError(b.hrBase==='max'?'hrMax':'lt','Укажи выбранный показатель ЧСС или смени основу расчёта.');
+ const off=$('c').value==='off';
+ const row={id,name,...b,p:$('p').value,h:$('h').value,c:off?'':$('c').value,cadenceOff:off};
+ const prev=state.riders.find(x=>x.id===id);
+ for(const kind of ['power','hr']){
+  const err=limitError(kind);
+  if(modes[kind]&&err)return formError(...err);
+  row[kind+'Manual']=modes[kind];
+  row[kind+'Bounds']=err?(prev?.[kind+'Bounds']||null):readLimits(kind);
+ }
+ if(editRevision!==state.revision){$('formError').textContent='Профили изменились. Открой форму повторно.';return}
+ if(state.riders.some(x=>x.id!==id&&[row.p,row.h,row.c].some(k=>k&&[x.p,x.c,x.h].includes(k)))){
+  $('formError').textContent='Один из датчиков занят другим спортсменом.';return
+ }
  const riders=editID?state.riders.map(r=>r.id===id?row:r):[...state.riders,row];
- if(await operation('riders',{riders,revision:editRevision})){
-  $('edit').close();historyMap.delete(id);selectView('team');toast('Профиль сохранён на ноутбуке');
+ if(await commitRiders(riders)){
+  $('edit').close();
+  if(!prev||['p','h','c'].some(k=>prev[k]!==row[k])||!!prev.cadenceOff!==row.cadenceOff){
+   historyMap.delete(id);render();
+  }
+  selectView('team');toast(demo?'Демо · профиль изменён до перезагрузки':'Профиль сохранён на ноутбуке');
+  if(!editID)document.querySelector('[data-athlete="'+id+'"]')?.scrollIntoView({block:'nearest'});
  }
 };
 $('remove').onclick=async()=>{
- if(!editID||!confirm('Удалить этот профиль и его привязки с ноутбука?'))return;
- if(await operation('riders',{riders:state.riders.filter(r=>r.id!==editID),revision:editRevision})){
+ if(!editID||busy||!confirm('Удалить профиль спортсмена вместе с привязками?'))return;
+ if(await commitRiders(state.riders.filter(r=>r.id!==editID))){
   historyMap.delete(editID);$('edit').close();toast('Профиль удалён');
  }
 };
@@ -667,14 +1028,14 @@ function renderTrace(){
  const r=state.riders.find(a=>a.id===traceID);if(!r){$('trace').close();return}
  const m=metrics(r);
  $('traceHeading').textContent=r.name;
- $('traceDesc').textContent=(demo?'Демонстрация · ':'')+(r.ftp?'FTP '+r.ftp+' Вт':'FTP не задан')+(r.lt?' · порог ЧСС '+r.lt:'');
- $('plot').innerHTML=[['w',avg?'Мощность за 3 с':'Мощность','Вт',powerState(m.w,r.ftp)?.color||'#c4f864','p'],['h','Пульс','уд/мин','#ff8796','h'],['c','Каденс','об/мин','#73caff','c']].map(([f,title,unit,color,key])=>{
+ $('traceDesc').textContent=(demo?'Демонстрация · ':'')+(r.ftp?'FTP '+r.ftp+' Вт':'FTP не задан')+(r.lt?' · порог ЧСС '+r.lt:'')+(r.hrMax?' · макс. ЧСС '+r.hrMax:'')+(r.lt||r.hrMax?(r.hrBase==='max'?' · % от максимума':' · % от порога'):'');
+ $('plot').innerHTML=[['w',avg?'Мощность за 3 с':'Мощность','Вт',powerState(m.w,r.ftp,r)?.color||'#c4f864','p'],['h','Пульс','уд/мин','#ff8796','h'],['c','Каденс','об/мин','#73caff','c']].map(([f,title,unit,color,key])=>{
   let samples=(historyMap.get(r.id)||[]).map(x=>x[f]).filter(Number.isFinite);
   const src=selectedSource(r,key),dev=state.sensors.find(s=>s.key===src);
-  return '<div class="graph"><div class="graphTitle"><span>'+title+'</span><b style="color:'+color+'">'+num(m[f])+' <span class="unit">'+unit+'</span></b></div>'+spark(r.id,f,color,true)+'<div class="diag hint"><span>'+esc(dev?label(dev):src?'Нет сигнала · '+src.split(':')[1]:'Нет привязки')+'</span><span>'+(samples.length?'Мин. '+Math.min(...samples)+' · макс. '+Math.max(...samples):'Нет данных')+'</span></div>'+(f==='w'?zoneDetail(POWER,powerRanges(r.ftp),powerState(m.w,r.ftp)):
-   f==='h'?zoneDetail(PULSE,heartRanges(r.lt),heartState(m.h,r.lt)):'')+'</div>';
+  return '<div class="graph"><div class="graphTitle"><span>'+title+'</span><b style="color:'+color+'">'+num(m[f])+' <span class="unit">'+unit+'</span></b></div>'+spark(r.id,f,color,true)+'<div class="diag hint"><span>'+esc(dev?label(dev):src?'Нет сигнала · '+src.split(':')[1]:'Нет привязки')+'</span><span>'+(samples.length?'Мин. '+Math.min(...samples)+' · макс. '+Math.max(...samples):'Нет данных')+'</span></div>'+(f==='w'?zoneDetail(POWER,powerRanges(r.ftp,r),powerState(m.w,r.ftp,r)):
+   f==='h'?zoneDetail(pulseScale(r),heartRanges(r.lt,r),heartState(m.h,r.lt,r)):'')+'</div>';
  }).join('');
- show('change',!demo);
+ show('change',true);
 }
 function smoothing(value){
  if(avg===value)return;avg=value;$('now').classList.toggle('active',!avg);$('avg').classList.toggle('active',avg);
